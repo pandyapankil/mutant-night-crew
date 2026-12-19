@@ -1,0 +1,1 @@
+{"checkers":["typescript"],"concurrency":1,"coverageAnalysis":"perTest","mutate":["src/**/*.ts","!src/index.ts"],"reporters":["json","clear-text"],"testRunner":"jest","thresholds":{"break":null,"high":80,"low":60},"tsconfigFile":"tsconfig.json"}

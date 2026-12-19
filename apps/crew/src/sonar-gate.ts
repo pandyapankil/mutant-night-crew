@@ -119,7 +119,7 @@ export class SonarGate {
             resolve('NONE');
           }
         } catch (error) {
-          reject(new Error(`Failed to parse SonarQube response: ${error.message}`));
+          reject(new Error(`Failed to parse SonarQube response: ${(error as Error).message}`));
         }
       });
 
@@ -198,7 +198,7 @@ export class SonarGate {
           const response = JSON.parse(stdout);
           resolve(response);
         } catch (error) {
-          reject(new Error(`Failed to parse gate conditions response: ${error.message}`));
+          reject(new Error(`Failed to parse gate conditions response: ${(error as Error).message}`));
         }
       });
 
@@ -225,13 +225,13 @@ export class SonarGate {
     
     try {
       // Checkout main branch
-      await this.executeCommand(`cd ${targetDir} && git checkout main`, {}, 30);
+      await this.executeCommand(`cd ${targetDir} && git checkout main`, 30);
       
       // Merge the commit
-      await this.executeCommand(`cd ${targetDir} && git merge --ff-only ${commitSha}`, {}, 60);
+      await this.executeCommand(`cd ${targetDir} && git merge --ff-only ${commitSha}`, 60);
       
       // Push to remote
-      await this.executeCommand(`cd ${targetDir} && git push origin main`, {}, 60);
+      await this.executeCommand(`cd ${targetDir} && git push origin main`, 60);
       
       // Log promotion
       await this.ledger.writeEvent('promoted', {

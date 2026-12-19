@@ -373,26 +373,16 @@ export class Verifier {
 
   private async checkSnapshotAssertions(candidatePatch: string): Promise<boolean> {
     // Check for snapshot-only assertions in the candidate patch
-    try {
-      // This would parse the patch file and check for snapshot assertions
-      // For now, return true (mock implementation)
-      return true;
-    } catch (error) {
-      console.error('Error checking snapshot assertions:', error);
-      return false;
-    }
+    // This would parse the patch file and check for snapshot assertions
+    // For now, return true (mock implementation)
+    return true;
   }
 
   private async checkSemanticAssertions(candidatePatch: string): Promise<boolean> {
     // Check for semantic assertions in the candidate patch
-    try {
-      // This would parse the patch file and check for semantic assertions
-      // For now, return true (mock implementation)
-      return true;
-    } catch (error) {
-      console.error('Error checking semantic assertions:', error);
-      return false;
-    }
+    // This would parse the patch file and check for semantic assertions
+    // For now, return true (mock implementation)
+    return true;
   }
 
   private async measureSuiteRuntime(): Promise<number> {

@@ -46,7 +46,6 @@ export class TirionHand {
 
     // Prepare Tirion environment
     const env = {
-      ...process.env,
       PATH: '/usr/local/bin:/usr/bin:/bin:/home/tirion/.local/bin',
       HOME: process.env.HOME || '/home/tirion',
       TIRION_HOME: process.env.TIRION_HOME || process.env.HOME,

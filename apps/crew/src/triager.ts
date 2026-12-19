@@ -1,5 +1,5 @@
 import { Ledger } from './ledger.js';
-import { MutantStateMachine } from './state-machine.js';
+import { MutantStateMachine, type MutantState } from './state-machine.js';
 import { Config } from './config.js';
 import path from 'path';
 import { promises as fs } from 'fs';
@@ -310,7 +310,7 @@ export class Triager {
         };
         
         // Transition mutant based on classification
-        let newState: string;
+        let newState: MutantState;
         switch (cls) {
           case 'killable':
             newState = 'ready';

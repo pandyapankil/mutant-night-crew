@@ -1,7 +1,7 @@
 import { Config } from '../src/config';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { rimraf } from 'rimraf';
+import { rmSync } from 'fs';
 
 describe('Config', () => {
   let config: Config;
@@ -13,7 +13,7 @@ describe('Config', () => {
   });
 
   afterEach(async () => {
-    await rimraf(configPath);
+    await rmSync(configPath, { recursive: true, force: true });
   });
 
   describe('createDefault', () => {
@@ -41,16 +41,51 @@ describe('Config', () => {
         target: {
           name: 'test-target',
           version: '2.0.0',
+          repoUrl: 'https://github.com/test/repo',
           baselineSha: 'test-sha',
+          importDate: new Date().toISOString(),
+          license: 'MIT',
+          testCommand: 'npm test',
+          typeCheckCommand: 'tsc --noEmit',
+          buildCommand: 'npm run build',
+          sourceDir: 'src',
+          testDir: 'tests',
+          coverageDir: 'coverage',
         },
         omega: {
           maxTurns: 50,
           spendBudget: 50,
           blockMode: false,
         },
+        tirion: {
+          timeout: 300,
+          maxModelRequests: 50,
+          sessionCostCapUsd: 10,
+          permissionMode: 'fail-on-ask',
+          allowedNetworkHosts: [],
+          envAllowlist: [],
+        },
         runtime: {
           concurrency: 1,
           maxOldSpaceSize: 256,
+          ramThreshold: 512,
+          maxBatchSize: 5,
+          maxRetries: 3,
+          runWindowHours: 24,
+          budgetCapUsd: 100,
+        },
+        sonarqube: {
+          organization: 'test-org',
+          project: 'test-project',
+          tokenEnvVar: 'SONAR_TOKEN',
+          qualityGateConditions: {},
+        },
+        vortex: {
+          enabled: false,
+          tokenEnvVar: 'TIRION_VORTEX_TOKEN',
+          cloudEnvVar: 'TIRION_CLOUD',
+          organizationEnvVar: 'TIRION_ORG',
+          projectEnvVar: 'TIRION_PROJECT',
         },
       };
       
@@ -190,7 +225,7 @@ describe('Config', () => {
       };
       
       config = new Config(configPath);
-      config.config = updatedConfig;
+      (config as any).config = updatedConfig;
       
       await config.save();
       

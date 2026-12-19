@@ -1,7 +1,7 @@
 import { Ledger, LedgerEvent } from '../src/ledger';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { rimraf } from 'rimraf';
+import { rmSync } from 'fs';
 
 describe('Ledger', () => {
   let ledger: Ledger;
@@ -9,13 +9,13 @@ describe('Ledger', () => {
 
   beforeEach(async () => {
     runDir = path.join(__dirname, 'temp-ledger');
-    await rimraf(runDir);
+    await rmSync(runDir, { recursive: true, force: true });
     await fs.mkdir(runDir, { recursive: true });
     ledger = new Ledger(runDir);
   });
 
   afterEach(async () => {
-    await rimraf(runDir);
+    await rmSync(runDir, { recursive: true, force: true });
   });
 
   describe('initialize', () => {
@@ -26,6 +26,7 @@ describe('Ledger', () => {
       expect(events).toHaveLength(1);
       expect(events[0].type).toBe('run_started');
       expect(events[0].seq).toBe(1);
+      expect(events[1].type).toBe('run_started');
     });
 
     it('should handle existing ledger file', async () => {
@@ -58,24 +59,24 @@ describe('Ledger', () => {
     });
 
     it('should write event to ledger', async () => {
-      const event = await ledger.writeEvent('test_event', { data: 'test' });
+      const event = await ledger.writeEvent('run_started', { data: 'test' });
       
       expect(event.seq).toBe(2);
-      expect(event.type).toBe('test_event');
+      expect(event.type).toBe('run_started');
       expect(event.payload).toEqual({ data: 'test' });
       expect(event.hash).toBeDefined();
       expect(event.prevHash).toBeDefined();
     });
 
     it('should generate unique hashes', async () => {
-      const event1 = await ledger.writeEvent('test_event', { data: 'test1' });
-      const event2 = await ledger.writeEvent('test_event', { data: 'test2' });
+      const event1 = await ledger.writeEvent('queue_built', { data: 'test1' });
+      const event2 = await ledger.writeEvent('tirion_finished', { data: 'test2' });
       
       expect(event1.hash).not.toBe(event2.hash);
     });
 
     it('should handle batchId and mutantIds', async () => {
-      const event = await ledger.writeEvent('test_event', { data: 'test' }, 'batch-123', ['mutant-1', 'mutant-2']);
+      const event = await ledger.writeEvent('batch_claimed', { data: 'test' }, 'batch-123', ['mutant-1', 'mutant-2']);
       
       expect(event.batchId).toBe('batch-123');
       expect(event.mutantIds).toEqual(['mutant-1', 'mutant-2']);
@@ -88,14 +89,14 @@ describe('Ledger', () => {
     });
 
     it('should read all events', async () => {
-      await ledger.writeEvent('event1', { data: 'test1' });
-      await ledger.writeEvent('event2', { data: 'test2' });
+      await ledger.writeEvent('shard_triaged', { data: 'test1' });
+      await ledger.writeEvent('tirion_started', { data: 'test2' });
       
       const events = await ledger.readAll();
       
       expect(events).toHaveLength(3); // Initial + 2 new events
-      expect(events[1].type).toBe('event1');
-      expect(events[2].type).toBe('event2');
+      expect(events[1].type).toBe('shard_triaged');
+      expect(events[2].type).toBe('tirion_started');
     });
 
     it('should handle empty ledger', async () => {
@@ -109,8 +110,8 @@ describe('Ledger', () => {
   describe('readFromSeq', () => {
     beforeEach(async () => {
       await ledger.initialize();
-      await ledger.writeEvent('event1', { data: 'test1' });
-      await ledger.writeEvent('event2', { data: 'test2' });
+      await ledger.writeEvent('shard_triaged', { data: 'test1' });
+      await ledger.writeEvent('tirion_started', { data: 'test2' });
     });
 
     it('should read events from specific sequence', async () => {
@@ -134,18 +135,19 @@ describe('Ledger', () => {
     });
 
     it('should return last event', async () => {
-      await ledger.writeEvent('event1', { data: 'test1' });
-      await ledger.writeEvent('event2', { data: 'test2' });
+      await ledger.writeEvent('shard_triaged', { data: 'test1' });
+      await ledger.writeEvent('tirion_started', { data: 'test2' });
       
       const lastEvent = await ledger.getLastEvent();
       
       expect(lastEvent).toBeDefined();
-      expect(lastEvent?.type).toBe('event2');
+      expect(lastEvent?.type).toBe('tirion_started');
       expect(lastEvent?.seq).toBe(3);
     });
 
     it('should return null for empty ledger', async () => {
-      const lastEvent = await ledger.getLastEvent();
+      const emptyLedger = new Ledger(path.join(__dirname, 'empty-ledger'));
+      const lastEvent = await emptyLedger.getLastEvent();
       
       expect(lastEvent).toBeNull();
     });
@@ -157,8 +159,8 @@ describe('Ledger', () => {
     });
 
     it('should verify valid ledger', async () => {
-      await ledger.writeEvent('event1', { data: 'test1' });
-      await ledger.writeEvent('event2', { data: 'test2' });
+      await ledger.writeEvent('shard_triaged', { data: 'test1' });
+      await ledger.writeEvent('tirion_started', { data: 'test2' });
       
       const isValid = await ledger.verifyIntegrity();
       
@@ -166,8 +168,8 @@ describe('Ledger', () => {
     });
 
     it('should detect tampered ledger', async () => {
-      await ledger.writeEvent('event1', { data: 'test1' });
-      await ledger.writeEvent('event2', { data: 'test2' });
+      await ledger.writeEvent('shard_triaged', { data: 'test1' });
+      await ledger.writeEvent('tirion_started', { data: 'test2' });
       
       // Manually tamper with the ledger
       const events = await ledger.readAll();
@@ -186,13 +188,13 @@ describe('Ledger', () => {
     });
 
     it('should generate UTC timestamps', async () => {
-      const event = await ledger.writeEvent('test_event', {});
+      const event = await ledger.writeEvent('run_finished', {});
       
       expect(event.tsUtc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     });
 
     it('should generate IST timestamps', async () => {
-      const event = await ledger.writeEvent('test_event', {});
+      const event = await ledger.writeEvent('run_finished', {});
       
       expect(event.tsIst).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     });

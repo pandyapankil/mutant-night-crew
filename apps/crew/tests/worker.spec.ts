@@ -1,7 +1,7 @@
 import { Worker } from '../src/worker';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { rimraf } from 'rimraf';
+import { rmSync } from 'fs';
 
 describe('Worker', () => {
   let worker: Worker;
@@ -9,7 +9,7 @@ describe('Worker', () => {
 
   beforeEach(async () => {
     runDir = path.join(__dirname, 'temp-worker');
-    await rimraf(runDir);
+    await rmSync(runDir, { recursive: true, force: true });
     await fs.mkdir(runDir, { recursive: true });
     
     worker = new Worker();
@@ -17,7 +17,7 @@ describe('Worker', () => {
   });
 
   afterEach(async () => {
-    await rimraf(runDir);
+    await rmSync(runDir, { recursive: true, force: true });
     if (worker && worker.isRunning) {
       await worker.stop();
     }
@@ -72,8 +72,8 @@ describe('Worker', () => {
       const stateCounts = await worker.getStateCounts();
       const batchStateCounts = await worker.getBatchStateCounts();
       
-      expect(Object.keys(stateCounts)).lengthGreaterThan(0);
-      expect(Object.keys(batchStateCounts)).lengthGreaterThan(0);
+      expect(Object.keys(stateCounts).length).toBeGreaterThan(0);
+      expect(Object.keys(batchStateCounts).length).toBeGreaterThan(0);
     });
   });
 });

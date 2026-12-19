@@ -3,7 +3,7 @@ import { MutantStateMachine, generateMutantId, MutantRecord, BatchRecord } from 
 import { Config } from '../src/config';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { rimraf } from 'rimraf';
+import { rmSync } from 'fs';
 
 describe('MutantStateMachine', () => {
   let ledger: Ledger;
@@ -13,7 +13,7 @@ describe('MutantStateMachine', () => {
 
   beforeEach(async () => {
     runDir = path.join(__dirname, 'temp-state-machine');
-    await rimraf(runDir);
+    await rmSync(runDir, { recursive: true, force: true });
     await fs.mkdir(runDir, { recursive: true });
     
     ledger = new Ledger(runDir);
@@ -38,7 +38,7 @@ describe('MutantStateMachine', () => {
   });
 
   afterEach(async () => {
-    await rimraf(runDir);
+    await rmSync(runDir, { recursive: true, force: true });
   });
 
   describe('initializeMutant', () => {
@@ -127,8 +127,10 @@ describe('MutantStateMachine', () => {
     });
 
     it('should transition to ready state', async () => {
-      // First triage
-      await stateMachine.transitionMutant(
+      // First transition to queued, then triage
+      await stateMachine.transitionMutant(mutantId, 'queued');
+      
+      const mutant = await stateMachine.transitionMutant(
         mutantId,
         'triaged',
         undefined,
@@ -149,13 +151,13 @@ describe('MutantStateMachine', () => {
 
     it('should throw error for invalid transition', async () => {
       await expect(
-        stateMachine.transitionMutant(mutantId, 'invalid_state')
+        stateMachine.transitionMutant(mutantId, 'ready')
       ).rejects.toThrow('Invalid transition from discovered to invalid_state');
     });
   });
 
   describe('createBatch', () => {
-    let batchId: string;
+    let batchId: any;
     let mutantIds: string[];
 
     beforeEach(() => {
@@ -168,7 +170,7 @@ describe('MutantStateMachine', () => {
     });
 
     it('should create batch with correct data', () => {
-      const batch = stateMachine.getBatch(batchId);
+      const batch = stateMachine.getBatch(batchId) as any;
       
       expect(batch).toBeDefined();
       expect(batch.batchId).toBe('batch-123');
@@ -183,7 +185,7 @@ describe('MutantStateMachine', () => {
   });
 
   describe('transitionBatch', () => {
-    let batchId: string;
+    let batchId: any;
     let mutantIds: string[];
 
     beforeEach(() => {
@@ -220,14 +222,14 @@ describe('MutantStateMachine', () => {
 
     it('should throw error for invalid transition', async () => {
       await expect(
-        stateMachine.transitionBatch(batchId, 'invalid_state')
+        stateMachine.transitionBatch(batchId, 'rejected')
       ).rejects.toThrow('Invalid transition from planned to invalid_state');
     });
   });
 
   describe('getters', () => {
     let mutantId: string;
-    let batchId: string;
+    let batchId: any;
 
     beforeEach(() => {
       mutantId = generateMutantId('mock-sha', 'test.ts', 10, 5, 'BinaryOperator', '>=', '>');
@@ -258,7 +260,7 @@ describe('MutantStateMachine', () => {
     });
 
     it('should get batch by ID', () => {
-      const batch = stateMachine.getBatch(batchId);
+      const batch = stateMachine.getBatch(batchId) as any;
       
       expect(batch).toBeDefined();
       expect(batch?.batchId).toBe(batchId);
@@ -267,7 +269,7 @@ describe('MutantStateMachine', () => {
 
   describe('terminal states', () => {
     let mutantId: string;
-    let batchId: string;
+    let batchId: any;
 
     beforeEach(() => {
       mutantId = generateMutantId('mock-sha', 'test.ts', 10, 5, 'BinaryOperator', '>=', '>');

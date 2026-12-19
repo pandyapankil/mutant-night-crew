@@ -26,7 +26,6 @@ describe('Ledger', () => {
       expect(events).toHaveLength(1);
       expect(events[0].type).toBe('run_started');
       expect(events[0].seq).toBe(1);
-      expect(events[1].type).toBe('run_started');
     });
 
     it('should handle existing ledger file', async () => {

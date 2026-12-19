@@ -87,7 +87,7 @@ export class SonarGate {
     return new Promise((resolve, reject) => {
       const curlCommand = `curl -s -H "Authorization: Bearer ${token}" "${apiUrl}"`;
       
-      const process = spawn('bash', ['-c', curlCommand], {
+      const child = spawn('bash', ['-c', curlCommand], {
         timeout: 30000, // 30 seconds timeout
         stdio: ['pipe', 'pipe', 'pipe'],
         env: {
@@ -99,15 +99,15 @@ export class SonarGate {
       let stdout = '';
       let stderr = '';
 
-      process.stdout.on('data', (data) => {
+      child.stdout.on('data', (data) => {
         stdout += data.toString();
       });
 
-      process.stderr.on('data', (data) => {
+      child.stderr.on('data', (data) => {
         stderr += data.toString();
       });
 
-      process.on('close', (code) => {
+      child.on('close', (code) => {
         if (code !== 0) {
           reject(new Error(`SonarQube API request failed: ${stderr}`));
           return;
@@ -127,7 +127,7 @@ export class SonarGate {
         }
       });
 
-      process.on('error', (error) => {
+      child.on('error', (error) => {
         reject(error);
       });
     });
@@ -176,7 +176,7 @@ export class SonarGate {
     return new Promise((resolve, reject) => {
       const curlCommand = `curl -s -H "Authorization: Bearer ${token}" "${apiUrl}"`;
       
-      const process = spawn('bash', ['-c', curlCommand], {
+      const child = spawn('bash', ['-c', curlCommand], {
         timeout: 30000,
         stdio: ['pipe', 'pipe', 'pipe'],
         env: {
@@ -188,15 +188,15 @@ export class SonarGate {
       let stdout = '';
       let stderr = '';
 
-      process.stdout.on('data', (data) => {
+      child.stdout.on('data', (data) => {
         stdout += data.toString();
       });
 
-      process.stderr.on('data', (data) => {
+      child.stderr.on('data', (data) => {
         stderr += data.toString();
       });
 
-      process.on('close', (code) => {
+      child.on('close', (code) => {
         if (code !== 0) {
           reject(new Error(`Failed to get gate conditions: ${stderr}`));
           return;
@@ -210,7 +210,7 @@ export class SonarGate {
         }
       });
 
-      process.on('error', (error) => {
+      child.on('error', (error) => {
         reject(error);
       });
     });
@@ -258,7 +258,7 @@ export class SonarGate {
 
   private async executeCommand(command: string, timeout: number = 30): Promise<void> {
     return new Promise((resolve, reject) => {
-      const process = spawn('bash', ['-c', command], {
+      const child = spawn('bash', ['-c', command], {
         timeout: timeout * 1000,
         stdio: ['pipe', 'pipe', 'pipe'],
         env: {
@@ -269,11 +269,11 @@ export class SonarGate {
 
       let stderr = '';
 
-      process.stderr.on('data', (data) => {
+      child.stderr.on('data', (data) => {
         stderr += data.toString();
       });
 
-      process.on('close', (code) => {
+      child.on('close', (code) => {
         if (code === 0) {
           resolve();
         } else {
@@ -281,7 +281,7 @@ export class SonarGate {
         }
       });
 
-      process.on('error', (error) => {
+      child.on('error', (error) => {
         reject(error);
       });
     });

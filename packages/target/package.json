@@ -10,6 +10,9 @@
     "build": "tsc",
     "stryker": "npx @stryker-mutator/core run"
   },
+  "dependencies": {
+    "luxon": "^3.7.2"
+  },
   "devDependencies": {
     "@types/jest": "^29.5.3",
     "@types/node": "^20.4.5",
@@ -18,7 +21,8 @@
     "@stryker-mutator/jest-runner": "^10.2.0",
     "@stryker-mutator/typescript-checker": "^10.2.0",
     "ts-jest": "^29.1.1",
-    "typescript": "^5.1.6"
+    "typescript": "^5.1.6",
+    "@types/luxon": "^3.0.0"
   },
   "jest": {
     "preset": "ts-jest",

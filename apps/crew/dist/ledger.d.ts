@@ -7,7 +7,7 @@ declare const baseEventSchema: z.ZodObject<{
     type: z.ZodString;
     batchId: z.ZodOptional<z.ZodString>;
     mutantIds: z.ZodOptional<z.ZodArray<z.ZodString>>;
-    payload: z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>;
+    payload: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     prevHash: z.ZodString;
     hash: z.ZodString;
 }, z.core.$strip>;
@@ -38,7 +38,7 @@ export declare const eventSchemas: {
         classification: z.ZodString;
         duration: z.ZodNumber;
         cost: z.ZodOptional<z.ZodNumber>;
-        vortexVerdict: z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>;
+        vortexVerdict: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
     verify_started: z.ZodObject<{
         batchId: z.ZodString;
@@ -46,7 +46,11 @@ export declare const eventSchemas: {
     }, z.core.$strip>;
     verify_verdict: z.ZodObject<{
         batchId: z.ZodString;
-        verdict: number;
+        verdict: z.ZodEnum<{
+            accepted: "accepted";
+            rejected: "rejected";
+            refused: "refused";
+        }>;
         proofA: z.ZodBoolean;
         proofB: z.ZodBoolean;
         proofC: z.ZodBoolean;
@@ -59,18 +63,24 @@ export declare const eventSchemas: {
         batchId: z.ZodString;
         commitSha: z.ZodString;
         mutantsKilled: z.ZodArray<z.ZodString>;
-        testsAdded: any;
+        testsAdded: z.ZodNumber;
     }, z.core.$strip>;
     batch_refused: z.ZodObject<{
         batchId: z.ZodString;
         reason: z.ZodString;
         classification: z.ZodString;
-        vortexVerdict: z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>;
+        vortexVerdict: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
     sonar_poll: z.ZodObject<{
         commitSha: z.ZodString;
-        status: number;
-        gateConditions: z.ZodOptional<z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>>;
+        status: z.ZodEnum<{
+            GREEN: "GREEN";
+            RED: "RED";
+            YELLOW: "YELLOW";
+            NONE: "NONE";
+            ERROR: "ERROR";
+        }>;
+        gateConditions: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
     promoted: z.ZodObject<{
         commitSha: z.ZodString;

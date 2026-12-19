@@ -41,7 +41,7 @@ export class SonarGate {
                 status,
             });
             return {
-                status,
+                status: status,
                 timestamp: new Date().toISOString(),
                 cached: false,
             };
@@ -183,11 +183,11 @@ export class SonarGate {
         const targetDir = path.join(process.cwd(), 'packages/target');
         try {
             // Checkout main branch
-            await this.executeCommand(`cd ${targetDir} && git checkout main`, {}, 30);
+            await this.executeCommand(`cd ${targetDir} && git checkout main`, 30);
             // Merge the commit
-            await this.executeCommand(`cd ${targetDir} && git merge --ff-only ${commitSha}`, {}, 60);
+            await this.executeCommand(`cd ${targetDir} && git merge --ff-only ${commitSha}`, 60);
             // Push to remote
-            await this.executeCommand(`cd ${targetDir} && git push origin main`, {}, 60);
+            await this.executeCommand(`cd ${targetDir} && git push origin main`, 60);
             // Log promotion
             await this.ledger.writeEvent('promoted', {
                 commitSha,

@@ -1,5 +1,5 @@
 import { spawn } from 'child_process';
-import path from 'path';
+const path = require('path');
 import { promises as fs } from 'fs';
 export class TirionHand {
     ledger;
@@ -42,7 +42,7 @@ export class TirionHand {
         };
         // Add network allowlist
         if (tirionConfig.allowedNetworkHosts.length > 0) {
-            env.ALLOW_NETWORK = tirionConfig.allowedNetworkHosts.join(',');
+            env['ALLOW_NETWORK'] = tirionConfig.allowedNetworkHosts.join(',');
         }
         // Add Vortex environment if enabled
         if (this.config.getVortex().enabled) {
@@ -68,7 +68,7 @@ export class TirionHand {
         console.log(`Command: ${tirionCmd}`);
         try {
             // Execute Tirion command
-            const result = await this.executeCommand(tirionCmd, env, tirionConfig.timeout);
+            const result = await this.executeCommand(tirionCmd, '', tirionConfig.timeout);
             // Clear timeout
             clearTimeout(this.timeout);
             // Parse result
@@ -80,7 +80,7 @@ export class TirionHand {
                 classification: tirionResult.exit_classification,
                 cost: tirionResult.cost,
                 vortexVerdict: tirionResult.vortex,
-            }, batch.mutantIds);
+            }, batch.mutantIds.join(','));
             return tirionResult;
         }
         catch (error) {
@@ -92,7 +92,7 @@ export class TirionHand {
                 exitCode: -1,
                 classification: 'error',
                 error: error.message,
-            }, batch.mutantIds);
+            }, batch.mutantIds.join(','));
             throw error;
         }
     }
@@ -135,7 +135,8 @@ export class TirionHand {
             return JSON.parse(resultData);
         }
         catch (error) {
-            throw new Error(`Failed to parse Tirion result file: ${error.message}`);
+            const err = error;
+            throw new Error(`Failed to parse Tirion result file: ${err.message}`);
         }
     }
     async validateResult(result, batchId) {
@@ -164,7 +165,7 @@ export class TirionHand {
                 guide: guide.length,
                 verify: verify.length,
                 solve: solve.length,
-            }, batch.mutantIds);
+            }, batch.mutantIds.join(','));
         }
         return { valid: true };
     }
@@ -190,7 +191,8 @@ export class TirionHand {
             console.log(`Tirion version: ${stdout.trim()}`);
         }
         catch (error) {
-            issues.push(`Tirion not found: ${error.message}`);
+            const err = error;
+            issues.push(`Tirion not found: ${err.message}`);
         }
         // Check Tirion doctor
         try {
@@ -202,7 +204,8 @@ export class TirionHand {
             }
         }
         catch (error) {
-            issues.push(`Tirion doctor failed: ${error.message}`);
+            const err = error;
+            issues.push(`Tirion doctor failed: ${err.message}`);
         }
         // Check Vortex setup if enabled
         if (this.config.getVortex().enabled) {
@@ -216,7 +219,8 @@ export class TirionHand {
                     console.log(`Vortex status: ${stdout}`);
                 }
                 catch (error) {
-                    issues.push(`Vortex status check failed: ${error.message}`);
+                    const err = error;
+                    issues.push(`Vortex status check failed: ${err.message}`);
                 }
             }
         }

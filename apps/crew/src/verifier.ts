@@ -40,7 +40,7 @@ export class Verifier {
     await this.ledger.writeEvent('verify_started', {
       batchId,
       candidatePatch,
-    }, batch.mutantIds);
+    }, batchId, batch.mutantIds);
 
     try {
       // Run all four proofs
@@ -73,7 +73,7 @@ export class Verifier {
         proofC,
         proofD,
         reason,
-      }, batch.mutantIds);
+      }, batchId, batch.mutantIds);
 
       // Transition batch based on verdict
       if (verdict === 'accepted') {
@@ -104,7 +104,7 @@ export class Verifier {
         proofC: false,
         proofD: false,
         reason: (error as Error).message,
-      }, batch.mutantIds);
+      }, batchId, batch.mutantIds);
 
       // Transition batch to refused
       await this.stateMachine.transitionBatch(batchId, 'refused');
@@ -226,7 +226,7 @@ export class Verifier {
     } catch (error) {
       return {
         passed: false,
-        reason: `Error verifying mutant failure: ${error.message}`,
+        reason: `Error verifying mutant failure: ${(error as Error).message}`,
       };
     }
   }
@@ -360,7 +360,7 @@ export class Verifier {
       
       // Check if all changed files are in allowed directories
       const allowedDirs = ['tests'];
-      const allAllowed = changedFiles.every(file => 
+      const allAllowed = changedFiles.every((file: string) => 
         allowedDirs.some(dir => file.startsWith(dir))
       );
       

@@ -57,7 +57,7 @@ declare const crewConfigSchema: z.ZodObject<{
         organization: z.ZodString;
         project: z.ZodString;
         tokenEnvVar: z.ZodString;
-        qualityGateConditions: z.ZodRecord<z.core.$ZodRecordKey, z.core.SomeType>;
+        qualityGateConditions: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     }, z.core.$strip>;
     vortex: z.ZodObject<{
         enabled: z.ZodBoolean;
@@ -104,7 +104,7 @@ export declare class Config {
         organization: string;
         project: string;
         tokenEnvVar: string;
-        qualityGateConditions: Record<string | number | symbol, unknown>;
+        qualityGateConditions: Record<string, unknown>;
     };
     getVortex(): {
         enabled: boolean;

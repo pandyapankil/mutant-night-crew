@@ -44,7 +44,7 @@ const crewConfigSchema = z.object({
         organization: z.string(),
         project: z.string(),
         tokenEnvVar: z.string(),
-        qualityGateConditions: z.record(z.unknown()),
+        qualityGateConditions: z.record(z.string(), z.unknown()),
     }),
     vortex: z.object({
         enabled: z.boolean(),
@@ -158,7 +158,7 @@ export class Config {
         }
         catch (error) {
             if (error instanceof z.ZodError) {
-                errors.push(...error.errors.map(e => `${e.path.join('.')}: ${e.message}`));
+                errors.push(...error.issues.map((e) => `${e.path.join('.')}: ${e.message}`));
             }
         }
         // Additional validation

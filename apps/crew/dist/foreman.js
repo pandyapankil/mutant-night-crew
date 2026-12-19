@@ -138,7 +138,7 @@ export class Foreman {
             await this.stateMachine.transitionBatch(batch.batchId, 'refused');
             await this.ledger.writeEvent('batch_refused', {
                 batchId: batch.batchId,
-                reason: `Processing error: ${error.message}`,
+                reason: `Processing error: ${error instanceof Error ? error.message : String(error)}`,
                 classification: 'system_error',
             }, batch.batchId);
         }
@@ -271,12 +271,12 @@ export class Foreman {
         return Buffer.from(data).toString('base64').substring(0, 16);
     }
     generateWorkOrder(batch) {
-        const mutants = batch.mutantIds.map(id => this.stateMachine.getMutant(id)).filter(Boolean);
+        const mutants = batch.mutantIds.map((id) => this.stateMachine.getMutant(id)).filter(Boolean);
         return `# Work Order: Batch ${batch.batchId}
 
 ## Mutants to Kill
 
-${mutants.map(mutant => `
+${mutants.map((mutant) => `
 ### ${mutant.mutantId}
 - **File**: ${mutant.file}
 - **Line**: ${mutant.line}

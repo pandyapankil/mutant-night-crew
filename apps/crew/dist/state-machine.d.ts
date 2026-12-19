@@ -1,4 +1,4 @@
-import { Ledger } from './ledger';
+import { Ledger } from './ledger.js';
 export type MutantState = 'discovered' | 'queued' | 'triaged' | 'equivalent_suspected' | 'needs_human' | 'ready' | 'claimed' | 'tirion_running' | 'candidate_written' | 'verifying' | 'killed' | 'survived_retry' | 'failed' | 'refused' | 'quarantined_flake';
 export declare function generateMutantId(baselineSha: string, file: string, line: number, column: number, mutatorName: string, originalText: string, replacementText: string): string;
 export interface MutantRecord {

@@ -16,13 +16,13 @@ jest.mock('fs', () => ({
   mkdtempSync: jest.requireActual('fs').mkdtempSync,
 }));
 
+
 // Mock the path module
 jest.mock('path', () => ({
-  join: jest.fn((...args) => args.join('/')),
-  dirname: jest.fn((path) => path.substring(0, path.lastIndexOf('/'))),
-}));
+  join: jest.fn().mockReturnValue(''),
+  dirname: jest.fn().mockReturnValue(''),
+  }));
 
-jest.mock('path');
 jest.mock('../src/ledger');
 jest.mock('../src/state-machine');
 jest.mock('../src/config');

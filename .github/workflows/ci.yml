@@ -28,8 +28,11 @@ jobs:
     - name: Build
       run: npm run build
     
-    - name: Run tests
-      run: npm test
+    - name: Crew tests
+      run: npm run test:crew
+    
+    - name: Target tests
+      run: npm run test:target
 
   sonar:
     runs-on: ubuntu-latest
@@ -52,7 +55,7 @@ jobs:
     
     - name: Generate coverage reports
       run: |
-        (cd apps/crew && npx jest --coverage)
+        (cd apps/crew && npx jest --runInBand --coverage)
         (cd packages/target && TZ=UTC npx jest --runInBand --coverage)
     
     - name: SonarQube Scan

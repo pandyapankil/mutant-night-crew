@@ -1,0 +1,35 @@
+{
+  "name": "mutant-night-crew",
+  "version": "1.0.0",
+  "description": "Omega crew for mutation testing overnight operations",
+  "private": true,
+  "workspaces": [
+    "apps/crew",
+    "packages/target"
+  ],
+  "scripts": {
+    "demo:plug": "node scripts/demo-plug.mjs",
+    "nightshift": "node apps/crew/src/supervisor.mjs",
+    "test": "npm run test:crew && npm run test:target",
+    "test:crew": "cd apps/crew && npm test",
+    "test:target": "cd packages/target && npm test",
+    "build": "npm run build:crew && npm run build:target",
+    "build:crew": "cd apps/crew && npm run build",
+    "build:target": "cd packages/target && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "author": "Tirion (Sonar) with Muse (Timtim)",
+  "license": "MIT",
+  "keywords": [
+    "mutation-testing",
+    "omega",
+    "ai-agents",
+    "stryker",
+    "sonarqube"
+  ]
+}

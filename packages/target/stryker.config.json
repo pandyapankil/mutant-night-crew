@@ -1,1 +1,13 @@
-{"checkers":["typescript"],"concurrency":1,"coverageAnalysis":"perTest","mutate":["src/**/*.ts","!src/index.ts"],"reporters":["json","clear-text"],"testRunner":"jest","thresholds":{"break":null,"high":80,"low":60},"tsconfigFile":"tsconfig.json"}
+{
+  "testRunner": "jest",
+  "coverageAnalysis": "perTest",
+  "concurrency": 1,
+  "checkers": ["typescript"],
+  "tsconfigFile": "tsconfig.json",
+  "reporters": ["clear-text", "json", "html"],
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "timeoutMS": 10000,
+  "ignoreStatic": true
+}

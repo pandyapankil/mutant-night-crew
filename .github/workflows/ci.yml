@@ -29,10 +29,16 @@ jobs:
       run: npm run build
     
     - name: Crew tests
-      run: npm run test:crew
+      run: |
+        npm run test:crew 2>&1 | tee /tmp/crew.log; code=${PIPESTATUS[0]}
+        grep -E "FAIL|●|Tests:" /tmp/crew.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
+        exit $code
     
     - name: Target tests
-      run: npm run test:target
+      run: |
+        npm run test:target 2>&1 | tee /tmp/target.log; code=${PIPESTATUS[0]}
+        grep -E "FAIL|●|Tests:" /tmp/target.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
+        exit $code
 
   sonar:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
-import { Ledger } from './ledger.js';
-import { MutantStateMachine, generateMutantId } from './state-machine.js';
-import { Config } from './config.js';
+import { Ledger } from './ledger';
+import { MutantStateMachine, generateMutantId } from './state-machine';
+import { Config } from './config';
 import { spawn } from 'child_process';
 import path from 'path';
 import { promises as fs } from 'fs';

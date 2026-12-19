@@ -1,19 +1,27 @@
 import { Config } from '../src/config';
-import { promises as fs } from 'fs';
+import { promises as fs, mkdtempSync } from 'fs';
 import path from 'path';
-import { rmSync } from 'fs';
+import { rmSync, realpathSync } from 'fs';
 
 describe('Config', () => {
   let config: Config;
   let configPath: string;
 
   beforeEach(async () => {
-    configPath = path.join(__dirname, 'temp-config.json');
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(__dirname, 'temp-config-'));
+    configPath = path.join(tempDir, 'config.json');
     config = new Config(configPath);
   });
 
   afterEach(async () => {
-    await rmSync(configPath, { recursive: true, force: true });
+    // Clean up the entire temp directory
+    try {
+      const dirPath = path.dirname(configPath);
+      await rmSync(dirPath, { recursive: true, force: true });
+    } catch (error) {
+      // Directory might not exist, ignore cleanup errors
+    }
   });
 
   describe('createDefault', () => {

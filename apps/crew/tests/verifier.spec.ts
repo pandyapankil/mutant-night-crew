@@ -1,5 +1,6 @@
 // Simple test for verifier.ts to achieve good coverage
 import { Verifier } from '../src/verifier';
+import { BatchState } from '../src/state-machine';
 
 // Mock all dependencies
 jest.mock('../src/ledger');
@@ -68,7 +69,7 @@ describe('Verifier', () => {
       const mockBatch = {
         batchId: 'test-batch-1',
         mutantIds: ['mutant-1'],
-        state: 'discovered',
+        state: 'discovered' as const,
         priority: 1,
         estimatedRuntime: 1000,
         createdAt: new Date(),
@@ -98,7 +99,7 @@ describe('Verifier', () => {
       const mockBatch = {
         batchId: 'test-batch-1',
         mutantIds: ['mutant-1'],
-        state: 'discovered',
+        state: 'discovered' as const,
         priority: 1,
         estimatedRuntime: 1000,
         createdAt: new Date(),
@@ -120,7 +121,7 @@ describe('Verifier', () => {
       const mockBatch = {
         batchId: 'test-batch-1',
         mutantIds: ['mutant-1'],
-        state: 'discovered',
+        state: 'discovered' as const,
         priority: 1,
         estimatedRuntime: 1000,
         createdAt: new Date(),
@@ -139,7 +140,7 @@ describe('Verifier', () => {
       const mockBatch = {
         batchId: 'test-batch-1',
         mutantIds: ['mutant-1'],
-        state: 'discovered',
+        state: 'discovered' as const,
         priority: 1,
         estimatedRuntime: 1000,
         createdAt: new Date(),
@@ -172,7 +173,7 @@ describe('Verifier', () => {
     const mockBatch = {
       batchId: 'test-batch-1',
       mutantIds: ['mutant-1', 'mutant-2'],
-      state: 'discovered',
+      state: 'discovered' as const,
       priority: 1,
       estimatedRuntime: 1000,
       createdAt: new Date(),
@@ -188,7 +189,7 @@ describe('Verifier', () => {
       mutatorName: 'BinaryOperator',
       originalText: '>',
       replacementText: '>=',
-      state: 'discovered',
+      state: 'discovered' as const,
       attempt: 0,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -199,7 +200,7 @@ describe('Verifier', () => {
       stateMachine.getMutant.mockReturnValue(mockMutant);
       stateMachine.transitionBatch.mockResolvedValue(undefined);
       
-      ledger.writeEvent.mockResolvedValue(undefined);
+      (ledger.writeEvent as jest.Mock).mockResolvedValue(undefined as any);
     });
 
     it('should complete verification workflow with all proofs passing', async () => {

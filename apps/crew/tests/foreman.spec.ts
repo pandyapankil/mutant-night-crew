@@ -16,13 +16,20 @@ jest.mock('../src/config');
 const MockedSpawn = spawn as jest.MockedFunction<typeof spawn>;
 const MockedFs = fs as jest.Mocked<typeof fs>;
 const MockedStateMachine = MutantStateMachine as jest.MockedClass<typeof MutantStateMachine>;
+
+// Provide mock implementations for fs functions
+MockedFs.mkdir.mockImplementation((path, options) => Promise.resolve());
+MockedFs.rmSync.mockImplementation((path, options) => {});
+MockedFs.access.mockImplementation((path) => Promise.resolve());
+MockedFs.readFile.mockImplementation((path) => Promise.resolve('mock content'));
+MockedFs.writeFile.mockImplementation((path, content) => Promise.resolve());
 const MockedConfig = Config as jest.MockedClass<typeof Config>;
 
 describe('Foreman', () => {
   let foreman: Foreman;
   let ledger: Ledger;
   let stateMachine: MutantStateMachine;
-  let config: Config;
+  let config: jest.Mocked<Config>;
   let runDir: string;
 
   beforeEach(async () => {

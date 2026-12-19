@@ -7,8 +7,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/supervisor.mjs",
-    "test": "jest",
-    "test:coverage": "jest --coverage",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
     "test:watch": "jest --watch",
     "lint": "eslint src --ext .ts,.mjs",
     "lint:fix": "eslint src --ext .ts,.mjs --fix"
@@ -29,7 +29,10 @@
     "typescript": "^5.1.6"
   },
   "jest": {
-    "preset": "ts-jest",
+    "transform": {
+      "^.+\\.ts$": ["ts-jest", {"isolatedModules": true}]
+    },
+
     "testEnvironment": "node",
     "roots": ["<rootDir>/src", "<rootDir>/tests"],
     "testMatch": ["**/__tests__/**/*.test.ts", "**/?(*.)+(spec|test).ts"],

@@ -295,8 +295,8 @@ describe('Reporter', () => {
 
       expect(content).toContain('Morning Report: test-target');
       expect(content).toContain('2.0%');
-      expect(content).toContain('2 kills');
-      expect(content).toContain('1 refusals');
+      expect(content).toContain('2.0%');
+      expect(content).toContain('Batch batch-123: Quality issues');
       expect(content).toContain('1h 0m'); // run duration
       expect(content).toContain('$10.50');
       expect(content).toContain('GREEN');

@@ -1,7 +1,7 @@
 import { SonarGate } from '../src/sonar-gate';
 import { Ledger } from '../src/ledger';
 import { Config } from '../src/config';
-import { spawn } from 'child_process';
+import { spawn, ChildProcess } from 'child_process';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { rmSync } from 'fs';
@@ -397,7 +397,7 @@ describe('SonarGate', () => {
       // Create different mock responses for each call
       mockedSpawn.mockImplementation((cmd, args, options) => {
         callCount++;
-        const mockChild = {
+        const mockChild: ChildProcess = {
           stdout: { on: jest.fn((event, callback) => {
             if (event === 'data') {
               if (callCount === 3) {

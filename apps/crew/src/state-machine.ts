@@ -1,6 +1,5 @@
 import { createHash } from 'crypto';
-import { EventType } from './ledger.js';
-import { Ledger, EventType } from './ledger.js';
+import { EventType, Ledger } from './ledger.js';
 
 // Mutant states from the spec
 export type MutantState = 

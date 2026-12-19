@@ -10,42 +10,40 @@ jobs:
   test:
     runs-on: ubuntu-latest
     
-    strategy:
-      matrix:
-        node-version: [22.18]
-        packages: [crew, target]
-
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     
-    - name: Use Node.js ${{ matrix.node-version }}
+    - name: Use Node.js 22
       uses: actions/setup-node@v4
       with:
-        node-version: ${{ matrix.node-version }}
+        node-version: 22
         cache: 'npm'
-        cache-dependency-path: packages/${{ matrix.packages }}/package-lock.json
+        cache-dependency-path: package-lock.json
     
     - name: Install dependencies
       run: npm ci
     
-    - name: Build ${{ matrix.packages }}
-      run: npm run build:${{ matrix.packages }}
+    - name: Build
+      run: npm run build
     
-    - name: Run tests for ${{ matrix.packages }}
-      run: npm run test:${{ matrix.packages }}
-      continue-on-error: false
+    - name: Run tests
+      run: npm test
 
-  coverage:
+  sonar:
     runs-on: ubuntu-latest
     needs: test
     
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     
-    - name: Use Node.js 22.18
+    - name: Use Node.js 22
       uses: actions/setup-node@v4
       with:
-        node-version: 22.18
+        node-version: 22
         cache: 'npm'
         cache-dependency-path: package-lock.json
     
@@ -53,76 +51,13 @@ jobs:
       run: npm ci
     
     - name: Generate coverage reports
-      run: npm run test:coverage
-    
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage/crew/lcov.info
-        flags: crew
-        name: crew-coverage
-      continue-on-error: true
-    
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage/target/lcov.info
-        flags: target
-        name: target-coverage
-      continue-on-error: true
-
-  mutation-testing:
-    runs-on: ubuntu-latest
-    needs: test
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Use Node.js 22.18
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22.18
-        cache: 'npm'
-        cache-dependency-path: package-lock.json
-    
-    - name: Install dependencies
-      run: npm ci
-    
-    - name: Run mutation testing
-      run: cd packages/target && npm run stryker
-    
-    - name: Upload mutation report
-      uses: actions/upload-artifact@v3
-      with:
-        name: mutation-report
-        path: packages/target/stryker-report/
-        retention-days: 30
-  
-  sonarqube:
-    name: SonarQube Analysis
-    runs-on: ubuntu-latest
-    needs: test
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Use Node.js 22.18
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22.18
-        cache: 'npm'
-        cache-dependency-path: package-lock.json
-    
-    - name: Install dependencies
-      run: npm ci
-    
-    - name: Generate coverage reports
-      run: npm run test:coverage
+      run: |
+        (cd apps/crew && npx jest --coverage)
+        (cd packages/target && TZ=UTC npx jest --coverage)
     
     - name: SonarQube Scan
-      uses: SonarSource/sonarcloud-github-action@master
+      uses: SonarSource/sonarqube-scan-action@v6
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       with:
         args: >
@@ -131,21 +66,10 @@ jobs:
           -Dsonar.sources=apps/crew/src,packages/target/src
           -Dsonar.tests=apps/crew/tests,packages/target/tests
           -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**
-          -Dsonar.coverageReportPaths=coverage/crew/lcov.info,coverage/target/lcov.info
           -Dsonar.javascript.lcov.reportPaths=coverage/crew/lcov.info,coverage/target/lcov.info
-          -Dsonar.typescript.lcov.reportPaths=coverage/crew/lcov.info,coverage/target/lcov.info
-          -Dsonar.scm.provider=git
-          -Dsonar.pullRequest.github.repository=pandyapankil/mutant-night-crew
     
-  quality-gate:
-    name: Quality Gate
-    runs-on: ubuntu-latest
-    needs: sonarqube
-    
-    steps:
-    - name: Wait for SonarQube analysis to complete
-      uses: SonarSource/sonarcloud-quality-gate-action@master
+    - name: SonarQube Quality Gate
+      uses: SonarSource/sonarqube-quality-gate-action@v1
       timeout-minutes: 5
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

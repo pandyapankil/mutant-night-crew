@@ -8,6 +8,7 @@ module.exports = {
     '^.+\\.ts$': 'ts-jest',
   },
   coverageReporters: ['text', 'lcov', 'json-summary'],
+  coverageDirectory: '../../coverage/target',
   collectCoverageFrom: ['src/**/*.ts', '!src/index.ts', '!dist/**/*'],
   coverageThreshold: {
     global: {

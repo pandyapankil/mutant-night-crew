@@ -5,11 +5,21 @@ import { Config } from '../src/config';
 import { spawn } from 'child_process';
 import path from 'path';
 import { promises as fs } from 'fs';
-import { rmSync } from 'fs';
+import { rm } from 'fs/promises';
 
 // Mock external dependencies
 jest.mock('child_process');
-jest.mock('fs');
+jest.mock('fs/promises', () => {
+  const mockFs = {
+    mkdir: jest.fn().mockResolvedValue(undefined),
+    rm: jest.fn().mockResolvedValue(undefined),
+    access: jest.fn().mockResolvedValue(undefined),
+    readFile: jest.fn().mockResolvedValue('mock content'),
+    writeFile: jest.fn().mockResolvedValue(undefined),
+  };
+  return mockFs;
+});
+
 jest.mock('../src/state-machine');
 jest.mock('../src/config');
 
@@ -17,13 +27,43 @@ const MockedSpawn = spawn as jest.MockedFunction<typeof spawn>;
 const MockedFs = fs as jest.Mocked<typeof fs>;
 const MockedStateMachine = MutantStateMachine as jest.MockedClass<typeof MutantStateMachine>;
 
-// Provide mock implementations for fs functions
-MockedFs.mkdir.mockImplementation((path, options) => Promise.resolve());
-MockedFs.rmSync.mockImplementation((path, options) => {});
-MockedFs.access.mockImplementation((path) => Promise.resolve());
-MockedFs.readFile.mockImplementation((path) => Promise.resolve('mock content'));
-MockedFs.writeFile.mockImplementation((path, content) => Promise.resolve());
+// Mock the instance methods
+const mockInitializeMutant = jest.fn();
+const mockTransitionMutant = jest.fn();
+const mockGetMutantsByState = jest.fn();
+const mockCreateBatch = jest.fn();
+const mockTransitionBatch = jest.fn();
+const mockGetMutant = jest.fn();
+const mockIsTerminal = jest.fn();
+
+// Add mock methods to the class
+MockedStateMachine.prototype.initializeMutant = mockInitializeMutant;
+MockedStateMachine.prototype.transitionMutant = mockTransitionMutant;
+MockedStateMachine.prototype.getMutantsByState = mockGetMutantsByState;
+MockedStateMachine.prototype.createBatch = mockCreateBatch;
+MockedStateMachine.prototype.transitionBatch = mockTransitionBatch;
+MockedStateMachine.prototype.getMutant = mockGetMutant;
+MockedStateMachine.prototype.isTerminal = mockIsTerminal;
+
+
 const MockedConfig = Config as jest.MockedClass<typeof Config>;
+
+// Create a proper mock config instance
+const mockConfig = {
+  config: {} as any,
+  configPath: './config.json',
+  getTarget: jest.fn(),
+  getTirion: jest.fn(),
+  getRuntime: jest.fn(),
+  getOmega: jest.fn(),
+  getSonarqube: jest.fn(),
+  getVortex: jest.fn(),
+  load: jest.fn(),
+  createDefault: jest.fn(),
+  save: jest.fn(),
+  get: jest.fn(),
+  validate: jest.fn(),
+} as any as jest.Mocked<Config>;
 
 describe('Foreman', () => {
   let foreman: Foreman;
@@ -34,7 +74,7 @@ describe('Foreman', () => {
 
   beforeEach(async () => {
     runDir = path.join(__dirname, 'temp-foreman');
-    await rmSync(runDir, { recursive: true, force: true });
+    await rm(runDir, { recursive: true, force: true });
     await fs.mkdir(runDir, { recursive: true });
 
     // Create mock ledger
@@ -42,18 +82,30 @@ describe('Foreman', () => {
     await ledger.initialize();
 
     // Create mock state machine
-    stateMachine = new MockedStateMachine(ledger);
-    MockedStateMachine.mock.instances.push(stateMachine);
+    stateMachine = new MockedStateMachine(ledger) as any;
+    
+    // Setup default mock behaviors
+    mockGetMutantsByState.mockReturnValue([]);
+    mockIsTerminal.mockReturnValue(false);
+    mockGetMutant.mockReturnValue(undefined);
 
     // Create mock config
-    config = new MockedConfig('./config.json');
-    MockedConfig.mock.instances.push(config);
+    config = mockConfig;
 
     // Mock config methods
     config.getTarget.mockReturnValue({
       name: 'test-target',
       version: '1.0.0',
+      repoUrl: 'https://github.com/test/repo',
       baselineSha: 'mock-baseline-sha',
+      importDate: '2023-01-01',
+      license: 'MIT',
+      testCommand: 'npm test',
+      typeCheckCommand: 'tsc --noEmit',
+      buildCommand: 'npm run build',
+      sourceDir: 'src',
+      testDir: 'test',
+      coverageDir: 'coverage',
     });
     config.getTirion.mockReturnValue({
       timeout: 300,
@@ -66,6 +118,7 @@ describe('Foreman', () => {
     config.getRuntime.mockReturnValue({
       concurrency: 1,
       maxOldSpaceSize: 512,
+      ramThreshold: 0.8,
       maxBatchSize: 5,
       maxRetries: 3,
       runWindowHours: 24,
@@ -76,7 +129,7 @@ describe('Foreman', () => {
   });
 
   afterEach(async () => {
-    await rmSync(runDir, { recursive: true, force: true });
+    await rm(runDir, { recursive: true, force: true });
     jest.clearAllMocks();
   });
 
@@ -128,7 +181,7 @@ describe('Foreman', () => {
   describe('buildQueue', () => {
     beforeEach(() => {
       // Mock state machine methods
-      stateMachine.initializeMutant.mockImplementation((...args) => ({
+      mockInitializeMutant.mockImplementation((...args) => ({
         mutantId: args[0],
         file: args[1],
         line: args[2],
@@ -139,7 +192,7 @@ describe('Foreman', () => {
         state: 'discovered',
       }));
       
-      stateMachine.transitionMutant.mockResolvedValue({
+      mockTransitionMutant.mockResolvedValue({
         mutantId: 'mock-id',
         state: 'queued',
       });
@@ -149,8 +202,8 @@ describe('Foreman', () => {
       await foreman.buildQueue();
       
       // Verify state machine methods were called
-      expect(stateMachine.initializeMutant).toHaveBeenCalledTimes(2);
-      expect(stateMachine.transitionMutant).toHaveBeenCalledTimes(2);
+      expect(mockInitializeMutant).toHaveBeenCalledTimes(2);
+      expect(mockTransitionMutant).toHaveBeenCalledTimes(2);
       
       // Verify ledger event was written
       expect(ledger.writeEvent).toHaveBeenCalledWith(
@@ -160,7 +213,7 @@ describe('Foreman', () => {
     });
 
     it('should handle errors during mutant initialization', async () => {
-      stateMachine.initializeMutant.mockImplementationOnce(() => {
+      mockInitializeMutant.mockImplementationOnce(() => {
         throw new Error('Initialization failed');
       });
       
@@ -232,7 +285,7 @@ describe('Foreman', () => {
 
   describe('getNextBatch', () => {
     beforeEach(() => {
-      stateMachine.getMutantsByState.mockReturnValue([
+      mockGetMutantsByState.mockReturnValue([
         {
           mutantId: 'mutant-1',
           triage: { priority: 75 },
@@ -243,19 +296,19 @@ describe('Foreman', () => {
         },
       ]);
       
-      stateMachine.createBatch.mockReturnValue({
+      mockCreateBatch.mockReturnValue({
         batchId: 'batch-123',
         mutantIds: ['mutant-1', 'mutant-2'],
         priority: 75,
         estimatedRuntime: 60,
       });
       
-      stateMachine.transitionMutant.mockResolvedValue({
+      mockTransitionMutant.mockResolvedValue({
         mutantId: 'mutant-1',
         state: 'claimed',
       });
       
-      stateMachine.transitionBatch.mockResolvedValue({
+      mockTransitionBatch.mockResolvedValue({
         batchId: 'batch-123',
         state: 'claimed',
       });
@@ -271,8 +324,8 @@ describe('Foreman', () => {
         estimatedRuntime: 60,
       });
       
-      expect(stateMachine.getMutantsByState).toHaveBeenCalledWith('ready');
-      expect(stateMachine.createBatch).toHaveBeenCalledWith(
+      expect(mockGetMutantsByState).toHaveBeenCalledWith('ready');
+      expect(mockCreateBatch).toHaveBeenCalledWith(
         'batch-123',
         ['mutant-1', 'mutant-2'],
         75,
@@ -281,7 +334,7 @@ describe('Foreman', () => {
     });
 
     it('should return null if no ready mutants', async () => {
-      stateMachine.getMutantsByState.mockReturnValue([]);
+      mockGetMutantsByState.mockReturnValue([]);
       
       const batch = await foreman.getNextBatch();
       
@@ -289,7 +342,7 @@ describe('Foreman', () => {
     });
 
     it('should sort mutants by priority', async () => {
-      stateMachine.getMutantsByState.mockReturnValue([
+      mockGetMutantsByState.mockReturnValue([
         {
           mutantId: 'mutant-1',
           triage: { priority: 50 },
@@ -303,7 +356,7 @@ describe('Foreman', () => {
       await foreman.getNextBatch();
       
       // Should have sorted by priority (highest first)
-      expect(stateMachine.createBatch).toHaveBeenCalledWith(
+      expect(mockCreateBatch).toHaveBeenCalledWith(
         expect.any(String),
         ['mutant-2', 'mutant-1'],
         75,
@@ -317,7 +370,7 @@ describe('Foreman', () => {
         maxBatchSize: 1,
       });
       
-      stateMachine.getMutantsByState.mockReturnValue([
+      mockGetMutantsByState.mockReturnValue([
         {
           mutantId: 'mutant-1',
           triage: { priority: 75 },
@@ -336,27 +389,27 @@ describe('Foreman', () => {
 
   describe('processBatch', () => {
     beforeEach(() => {
-      stateMachine.transitionBatch.mockResolvedValue({
+      mockTransitionBatch.mockResolvedValue({
         batchId: 'batch-123',
         state: 'tirion_running',
       });
       
-      stateMachine.transitionBatch.mockResolvedValueOnce({
+      mockTransitionBatch.mockResolvedValueOnce({
         batchId: 'batch-123',
         state: 'refused',
       });
       
-      stateMachine.transitionBatch.mockResolvedValueOnce({
+      mockTransitionBatch.mockResolvedValueOnce({
         batchId: 'batch-123',
         state: 'candidate_written',
       });
       
-      stateMachine.transitionBatch.mockResolvedValueOnce({
+      mockTransitionBatch.mockResolvedValueOnce({
         batchId: 'batch-123',
         state: 'verifying',
       });
       
-      stateMachine.transitionBatch.mockResolvedValueOnce({
+      mockTransitionBatch.mockResolvedValueOnce({
         batchId: 'batch-123',
         state: 'accepted',
       });
@@ -371,7 +424,7 @@ describe('Foreman', () => {
       await foreman.processBatch(batch);
       
       expect((foreman as any).currentBatch).toBe(batch);
-      expect(stateMachine.transitionBatch).toHaveBeenCalledWith('batch-123', 'tirion_running');
+      expect(mockTransitionBatch).toHaveBeenCalledWith('batch-123', 'tirion_running');
     });
 
     it('should handle errors during processing', async () => {
@@ -384,7 +437,7 @@ describe('Foreman', () => {
       
       await foreman.processBatch(batch);
       
-      expect(stateMachine.transitionBatch).toHaveBeenCalledWith('batch-123', 'refused');
+      expect(mockTransitionBatch).toHaveBeenCalledWith('batch-123', 'refused');
       expect(ledger.writeEvent).toHaveBeenCalledWith(
         'batch_refused',
         expect.objectContaining({
@@ -399,8 +452,8 @@ describe('Foreman', () => {
 
   describe('invokeTirionHand', () => {
     beforeEach(() => {
-      MockedFs.mkdir.mockResolvedValue();
-      MockedFs.writeFile.mockResolvedValue();
+      MockedFs.mkdir.mockResolvedValue(undefined);
+      MockedFs.writeFile.mockResolvedValue(undefined);
     });
 
     it('should write work order and invoke Tirion', async () => {
@@ -409,7 +462,7 @@ describe('Foreman', () => {
         mutantIds: ['mutant-1'],
       };
       
-      stateMachine.getMutant.mockReturnValue({
+      mockGetMutant.mockReturnValue({
         mutantId: 'mutant-1',
         file: 'test.ts',
         line: 10,
@@ -451,7 +504,7 @@ describe('Foreman', () => {
 
   describe('simulateTirionInvocation', () => {
     beforeEach(() => {
-      MockedFs.writeFile.mockResolvedValue();
+      MockedFs.writeFile.mockResolvedValue(undefined);
     });
 
     it('should simulate Tirion invocation and write result', async () => {
@@ -533,7 +586,7 @@ describe('Foreman', () => {
 
   describe('verifyBatch', () => {
     beforeEach(() => {
-      MockedFs.writeFile.mockResolvedValue();
+      MockedFs.writeFile.mockResolvedValue(undefined);
     });
 
     it('should verify batch successfully', async () => {
@@ -635,7 +688,7 @@ describe('Foreman', () => {
 
   describe('generateWorkOrder', () => {
     beforeEach(() => {
-      stateMachine.getMutant.mockImplementation((mutantId: string) => ({
+      mockGetMutant.mockImplementation((mutantId: string) => ({
         mutantId,
         file: 'test.ts',
         line: 10,

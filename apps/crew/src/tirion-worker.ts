@@ -1,7 +1,8 @@
-import { Ledger } from './ledger.js';
+import { Ledger, EventType } from './ledger.js';
 import { MutantStateMachine } from './state-machine.js';
 import { Config } from './config.js';
 import { spawn, exec } from 'child_process';
+
 import path from 'path';
 import { promises as fs } from 'fs';
 
@@ -10,7 +11,7 @@ export class TirionHand {
   private stateMachine: MutantStateMachine;
   private config: Config;
   private runDir: string;
-  private timeout: NodeJS.Timeout;
+  private timeout: NodeJS.Timeout | undefined;
 
   constructor(ledger: Ledger, stateMachine: MutantStateMachine, config: Config, runDir: string) {
     this.ledger = ledger;
@@ -54,7 +55,7 @@ export class TirionHand {
 
     // Add network allowlist
     if (tirionConfig.allowedNetworkHosts.length > 0) {
-      env.ALLOW_NETWORK = tirionConfig.allowedNetworkHosts.join(',');
+      env['ALLOW_NETWORK'] = tirionConfig.allowedNetworkHosts.join(',');
     }
 
     // Add Vortex environment if enabled
@@ -84,7 +85,7 @@ export class TirionHand {
 
     try {
       // Execute Tirion command
-      const result = await this.executeCommand(tirionCmd, env, tirionConfig.timeout);
+      const result = await this.executeCommand(tirionCmd, '', tirionConfig.timeout);
       
       // Clear timeout
       clearTimeout(this.timeout);
@@ -112,7 +113,7 @@ export class TirionHand {
         batchId,
         exitCode: -1,
         classification: 'error',
-        error: error.message,
+        error: (error as Error).message,
       }, batch.mutantIds);
       
       throw error;
@@ -193,7 +194,7 @@ export class TirionHand {
       const { guide, verify, solve } = result.vortex;
       
       // Log Vortex verdict
-      await this.ledger.writeEvent('vortex_verdict', {
+      await this.ledger.writeEvent('vortex_verdict' as EventType, {
         batchId,
         guide: guide.length,
         verify: verify.length,

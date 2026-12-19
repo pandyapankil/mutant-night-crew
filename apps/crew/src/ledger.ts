@@ -88,7 +88,7 @@ export const eventSchemas = {
     batchId: z.string(),
     commitSha: z.string(),
     mutantsKilled: z.array(z.string()),
-    testsAdded: number,
+    testsAdded: z.number(),
   }),
   batch_refused: z.object({
     batchId: z.string(),
@@ -128,15 +128,9 @@ export class Ledger {
       }
     } catch (error) {
       // File doesn't exist, start fresh
-      await this.writeEvent({
-        seq: 0,
-        tsUtc: new Date().toISOString(),
-        tsIst: this.getIstTime(),
-        type: 'run_started',
-        payload: { initialized: true },
-        prevHash: '',
-        hash: '',
-      });
+      await this.writeEvent('run_started', {
+        initialized: true,
+      }, undefined, undefined);
     }
   }
 

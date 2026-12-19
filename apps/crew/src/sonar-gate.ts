@@ -27,7 +27,7 @@ export class SonarGate {
     if (cached && Date.now() - cached.timestamp < cached.ttl) {
       console.log(`Using cached SonarQube status for ${commitSha}: ${cached.status}`);
       return {
-        status: cached.status,
+        status: cached.status as 'GREEN' | 'RED' | 'YELLOW' | 'NONE' | 'ERROR',
         timestamp: new Date(cached.timestamp).toISOString(),
         cached: true,
       };
@@ -57,7 +57,7 @@ export class SonarGate {
       });
 
       return {
-        status,
+        status: status as 'GREEN' | 'RED' | 'YELLOW' | 'NONE' | 'ERROR',
         timestamp: new Date().toISOString(),
         cached: false,
       };
@@ -68,8 +68,8 @@ export class SonarGate {
       // Log error
       await this.ledger.writeEvent('sonar_poll', {
         commitSha,
-        status: 'ERROR',
-        error: error.message,
+        status: 'ERROR' as 'GREEN' | 'RED' | 'YELLOW' | 'NONE' | 'ERROR',
+        error: (error as Error).message,
       });
 
       return {

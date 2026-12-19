@@ -351,7 +351,7 @@ export class Foreman {
     });
   }
 
-  generateBatchId(mutants: MutantRecord[]): string {
+  generateBatchId(mutants: any[]): string {
     const mutantIds = mutants.map(m => m.mutantId).sort();
     const data = mutantIds.join('|');
     return Buffer.from(data).toString('base64').substring(0, 16);
@@ -364,7 +364,7 @@ export class Foreman {
 
 ## Mutants to Kill
 
-${mutants.map(mutant => `
+${mutants.map((mutant: any) => `
 ### ${mutant.mutantId}
 - **File**: ${mutant.file}
 - **Line**: ${mutant.line}

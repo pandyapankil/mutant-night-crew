@@ -285,7 +285,7 @@ export class Triager {
     // Calculate cluster priorities
     const clusterArray = Array.from(clusters.values());
     for (const cluster of clusterArray) {
-      cluster.priority = cluster.mutants.reduce((sum, m) => sum + m.priority, 0) / cluster.mutants.length;
+      cluster.priority = cluster.mutants.reduce((sum: number, m: any) => sum + m.priority, 0) / cluster.mutants.length;
     }
     
     return clusterArray;

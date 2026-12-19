@@ -103,7 +103,7 @@ export class Verifier {
         proofB: false,
         proofC: false,
         proofD: false,
-        reason: error.message,
+        reason: (error as Error).message,
       }, batch.mutantIds);
 
       // Transition batch to refused
@@ -115,7 +115,7 @@ export class Verifier {
         proofB: false,
         proofC: false,
         proofD: false,
-        reason: error.message,
+        reason: (error as Error).message,
       };
     }
   }

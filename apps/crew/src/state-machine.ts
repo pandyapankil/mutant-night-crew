@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
-import { Ledger } from './ledger';
+import { EventType } from './ledger.js';
+import { Ledger, EventType } from './ledger.js';
 
 // Mutant states from the spec
 export type MutantState = 
@@ -181,7 +182,7 @@ export class MutantStateMachine {
     this.mutants.set(mutantId, mutant);
 
     // Log transition to ledger
-    await this.ledger.writeEvent('mutant_state_transition', {
+    await this.ledger.writeEvent('mutant_state_transition' as EventType, {
       mutantId,
       fromState: oldState,
       toState: newState,
@@ -246,7 +247,7 @@ export class MutantStateMachine {
     this.batches.set(batchId, batch);
 
     // Log transition to ledger
-    await this.ledger.writeEvent('batch_state_transition', {
+    await this.ledger.writeEvent('batch_state_transition' as EventType, {
       batchId,
       fromState: oldState,
       toState: newState,

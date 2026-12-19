@@ -152,10 +152,17 @@ export class TirionHand {
       });
 
       // Handle timeout
-      setTimeout(() => {
-        process.kill('SIGTERM');
+      const timeoutId = setTimeout(() => {
+        if (typeof process.kill === 'function') {
+          process.kill('SIGTERM');
+        }
         reject(new Error(`Command timed out after ${timeout} seconds`));
       }, timeout * 1000);
+      
+      // Unref the timeout to prevent blocking process exit
+      if (timeoutId.unref) {
+        timeoutId.unref();
+      }
     });
   }
 

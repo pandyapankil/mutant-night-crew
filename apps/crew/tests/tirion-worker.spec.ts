@@ -11,6 +11,16 @@ import { rmSync } from 'fs';
 jest.mock('child_process');
 const mockedSpawn = spawn as jest.MockedFunction<typeof spawn>;
 
+// Mock process
+(global as any).process = {
+  kill: jest.fn(),
+  cwd: jest.fn(() => '/mock/cwd'),
+  env: {
+    HOME: '/mock/home',
+    TIRION_HOME: '/mock/tirion-home'
+  }
+} as any;
+
 // Mock fs
 const mockedFs = fs as jest.Mocked<typeof fs>;
 mockedFs.mkdir = jest.fn();
@@ -161,6 +171,54 @@ describe('TirionHand', () => {
       await expect(tirionHand['executeCommand']('test command', {}, 10)).rejects.toThrow(
         'Spawn failed'
       );
+    });
+
+    it('should handle timeout and call process.kill when available', async () => {
+      const mockProcess = {
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn((event, callback) => {
+          // Don't call close to simulate timeout
+        }),
+      };
+
+      mockedSpawn.mockReturnValue(mockProcess as any);
+      
+      // Mock process.kill to track if it's called
+      (process as any).kill.mockImplementation(() => {});
+      
+      // Set a shorter timeout for testing
+      const promise = tirionHand['executeCommand']('test command', {}, 1);
+      
+      // Wait for timeout to trigger
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      await expect(promise).rejects.toThrow('Command timed out after 1 seconds');
+      expect((process as any).kill).toHaveBeenCalledWith('SIGTERM');
+    });
+
+    it('should handle timeout when process.kill is not available', async () => {
+      const mockProcess = {
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn((event, callback) => {
+          // Don't call close to simulate timeout
+        }),
+      };
+
+      mockedSpawn.mockReturnValue(mockProcess as any);
+      
+      // Mock process.kill as undefined
+      (process as any).kill = undefined;
+      
+      // Set a shorter timeout for testing
+      const promise = tirionHand['executeCommand']('test command', {}, 1);
+      
+      // Wait for timeout to trigger
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      await expect(promise).rejects.toThrow('Command timed out after 1 seconds');
+      expect((process as any).kill).toBeUndefined();
     });
   });
 

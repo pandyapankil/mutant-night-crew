@@ -118,6 +118,9 @@ export class Ledger {
   }
 
   async initialize(): Promise<void> {
+    const dir = path.dirname(this.filePath);
+    await fs.mkdir(dir, { recursive: true });
+    
     try {
       await fs.access(this.filePath);
       // Load existing ledger to get last sequence and hash

@@ -139,6 +139,8 @@ export class Config {
   }
 
   async save(): Promise<void> {
+    const dir = path.dirname(this.configPath);
+    await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(this.configPath, JSON.stringify(this.config, null, 2));
   }
 

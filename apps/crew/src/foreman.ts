@@ -33,7 +33,9 @@ export class Foreman {
     await this.buildQueue();
 
     // Start processing loop
-    this.processLoop();
+    this.processLoop().catch(error => {
+      console.error('Error in processing loop:', error);
+    });
   }
 
   async stop() {
@@ -352,7 +354,7 @@ export class Foreman {
   }
 
   generateBatchId(mutants: any[]): string {
-    const mutantIds = mutants.map(m => m.mutantId).sort();
+    const mutantIds = mutants.map(m => m.mutantId).sort((a, b) => a.localeCompare(b));
     const data = mutantIds.join('|');
     return Buffer.from(data).toString('base64').substring(0, 16);
   }

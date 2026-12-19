@@ -28,7 +28,9 @@ export class Triager {
     console.log('Triager started');
 
     // Start processing loop
-    this.processLoop();
+    this.processLoop().catch(error => {
+      console.error('Error in processing loop:', error);
+    });
   }
 
   async stop() {

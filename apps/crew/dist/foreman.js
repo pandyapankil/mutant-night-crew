@@ -24,7 +24,9 @@ export class Foreman {
         // Build initial queue from discovered mutants
         await this.buildQueue();
         // Start processing loop
-        this.processLoop();
+        this.processLoop().catch(error => {
+            console.error('Error in processing loop:', error);
+        });
     }
     async stop() {
         this.isRunning = false;
@@ -266,7 +268,7 @@ export class Foreman {
         });
     }
     generateBatchId(mutants) {
-        const mutantIds = mutants.map(m => m.mutantId).sort();
+        const mutantIds = mutants.map(m => m.mutantId).sort((a, b) => a.localeCompare(b));
         const data = mutantIds.join('|');
         return Buffer.from(data).toString('base64').substring(0, 16);
     }

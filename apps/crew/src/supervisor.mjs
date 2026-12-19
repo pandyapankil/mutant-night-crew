@@ -159,6 +159,7 @@ export class Supervisor extends EventEmitter {
         ...process.env,
         RUN_DIR: this.runDir,
         CONFIG_PATH: './config.json',
+        PATH: '/usr/local/bin:/usr/bin:/bin',
       },
       stdio: ['pipe', 'pipe', 'pipe'],
       detached: false,
@@ -180,14 +181,18 @@ export class Supervisor extends EventEmitter {
       
       if (this.isRunning && code !== 0) {
         console.log('Worker crashed, restarting...');
-        this.restart();
+        this.restart().catch(error => {
+          console.error('Error during worker restart:', error);
+        });
       }
     });
 
     this.childProcess.on('error', (error) => {
       console.error('Worker process error:', error);
       if (this.isRunning) {
-        this.restart();
+        this.restart().catch(restartError => {
+          console.error('Error during worker restart:', restartError);
+        });
       }
     });
 

@@ -294,6 +294,7 @@ export class Verifier {
             return true;
         }
         catch (error) {
+            console.error('Error checking snapshot assertions:', error);
             return false;
         }
     }
@@ -305,6 +306,7 @@ export class Verifier {
             return true;
         }
         catch (error) {
+            console.error('Error checking semantic assertions:', error);
             return false;
         }
     }
@@ -335,7 +337,10 @@ export class Verifier {
     async executeCommand(command, env, timeout) {
         return new Promise((resolve, reject) => {
             const process = spawn('bash', ['-c', command], {
-                env,
+                env: {
+                    ...env,
+                    PATH: '/usr/local/bin:/usr/bin:/bin',
+                },
                 timeout: timeout * 1000,
                 stdio: ['pipe', 'pipe', 'pipe'],
             });

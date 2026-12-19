@@ -90,6 +90,10 @@ export class SonarGate {
       const process = spawn('bash', ['-c', curlCommand], {
         timeout: 30000, // 30 seconds timeout
         stdio: ['pipe', 'pipe', 'pipe'],
+        env: {
+          ...process.env,
+          PATH: '/usr/local/bin:/usr/bin:/bin',
+        },
       });
 
       let stdout = '';
@@ -175,6 +179,10 @@ export class SonarGate {
       const process = spawn('bash', ['-c', curlCommand], {
         timeout: 30000,
         stdio: ['pipe', 'pipe', 'pipe'],
+        env: {
+          ...process.env,
+          PATH: '/usr/local/bin:/usr/bin:/bin',
+        },
       });
 
       let stdout = '';
@@ -253,6 +261,10 @@ export class SonarGate {
       const process = spawn('bash', ['-c', command], {
         timeout: timeout * 1000,
         stdio: ['pipe', 'pipe', 'pipe'],
+        env: {
+          ...process.env,
+          PATH: '/usr/local/bin:/usr/bin:/bin',
+        },
       });
 
       let stderr = '';

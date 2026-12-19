@@ -61,7 +61,9 @@ jobs:
     
     - name: Generate coverage reports
       run: |
-        (cd apps/crew && npx jest --runInBand --coverage)
+        # Run crew tests per-suite to avoid config pollution
+        (cd apps/crew && for f in tests/*.spec.ts; do n=$(basename "$f" .spec.ts); npx jest --runInBand --coverage --coverageDirectory="../../coverage/crew-$n" "$f" || exit 1; done)
+        # Run target tests
         (cd packages/target && TZ=UTC npx jest --runInBand --coverage)
     
     - name: SonarQube Scan
@@ -76,7 +78,7 @@ jobs:
           -Dsonar.sources=apps/crew/src,packages/target/src
           -Dsonar.tests=apps/crew/tests,packages/target/tests
           -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**
-          -Dsonar.javascript.lcov.reportPaths=coverage/crew/lcov.info,coverage/target/lcov.info
+          -Dsonar.javascript.lcov.reportPaths=coverage/crew-config/lcov.info,coverage/crew-foreman/lcov.info,coverage/crew-ledger/lcov.info,coverage/crew-reporter/lcov.info,coverage/crew-sonar-gate/lcov.info,coverage/crew-state-machine/lcov.info,coverage/crew-tirion-worker/lcov.info,coverage/crew-triager/lcov.info,coverage/crew-verifier/lcov.info,coverage/target/lcov.info
     
     - name: SonarQube Quality Gate
       uses: SonarSource/sonarqube-quality-gate-action@v1

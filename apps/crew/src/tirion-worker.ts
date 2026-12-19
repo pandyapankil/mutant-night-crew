@@ -3,7 +3,7 @@ import { MutantStateMachine } from './state-machine.js';
 import { Config } from './config.js';
 import { spawn, exec } from 'child_process';
 
-import path from 'path';
+const path = require('path');
 import { promises as fs } from 'fs';
 
 export class TirionHand {
@@ -55,7 +55,7 @@ export class TirionHand {
 
     // Add network allowlist
     if (tirionConfig.allowedNetworkHosts.length > 0) {
-      env['ALLOW_NETWORK'] = tirionConfig.allowedNetworkHosts.join(',');
+      (env as Record<string, string>)['ALLOW_NETWORK'] = tirionConfig.allowedNetworkHosts.join(',');
     }
 
     // Add Vortex environment if enabled
@@ -100,7 +100,7 @@ export class TirionHand {
         classification: tirionResult.exit_classification,
         cost: tirionResult.cost,
         vortexVerdict: tirionResult.vortex,
-      }, batch.mutantIds);
+      }, batch.mutantIds.join(','));
       
       return tirionResult;
       
@@ -114,7 +114,7 @@ export class TirionHand {
         exitCode: -1,
         classification: 'error',
         error: (error as Error).message,
-      }, batch.mutantIds);
+      }, batch.mutantIds.join(','));
       
       throw error;
     }
@@ -164,7 +164,8 @@ export class TirionHand {
       const resultData = await fs.readFile(resultFile, 'utf-8');
       return JSON.parse(resultData);
     } catch (error) {
-      throw new Error(`Failed to parse Tirion result file: ${error.message}`);
+      const err = error as Error;
+      throw new Error(`Failed to parse Tirion result file: ${err.message}`);
     }
   }
 
@@ -199,7 +200,7 @@ export class TirionHand {
         guide: guide.length,
         verify: verify.length,
         solve: solve.length,
-      }, batch.mutantIds);
+      }, batch.mutantIds.join(','));
     }
 
     return { valid: true };
@@ -228,7 +229,8 @@ export class TirionHand {
       const { stdout } = await this.executeCommand('tirion --version', {}, 10);
       console.log(`Tirion version: ${stdout.trim()}`);
     } catch (error) {
-      issues.push(`Tirion not found: ${error.message}`);
+      const err = error as Error;
+      issues.push(`Tirion not found: ${err.message}`);
     }
 
     // Check Tirion doctor
@@ -241,7 +243,8 @@ export class TirionHand {
         issues.push('Permission issues detected in Tirion setup');
       }
     } catch (error) {
-      issues.push(`Tirion doctor failed: ${error.message}`);
+      const err = error as Error;
+      issues.push(`Tirion doctor failed: ${err.message}`);
     }
 
     // Check Vortex setup if enabled
@@ -258,7 +261,8 @@ export class TirionHand {
           );
           console.log(`Vortex status: ${stdout}`);
         } catch (error) {
-          issues.push(`Vortex status check failed: ${error.message}`);
+          const err = error as Error;
+          issues.push(`Vortex status check failed: ${err.message}`);
         }
       }
     }

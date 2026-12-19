@@ -53,7 +53,7 @@ jobs:
     - name: Generate coverage reports
       run: |
         (cd apps/crew && npx jest --coverage)
-        (cd packages/target && TZ=UTC npx jest --coverage)
+        (cd packages/target && TZ=UTC npx jest --runInBand --coverage)
     
     - name: SonarQube Scan
       uses: SonarSource/sonarqube-scan-action@v6

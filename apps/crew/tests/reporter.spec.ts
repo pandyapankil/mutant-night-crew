@@ -2,9 +2,9 @@ import { Reporter } from '../src/reporter';
 import { Ledger } from '../src/ledger';
 import { MutantStateMachine } from '../src/state-machine';
 import { Config } from '../src/config';
-import * as fs from 'fs';
 import path from 'path';
-import { rmSync } from 'fs';
+import * as fs from 'fs';
+import { rmSync, mkdtempSync } from 'fs';
 
 // Mock dependencies
 jest.mock('fs', () => ({
@@ -13,6 +13,13 @@ jest.mock('fs', () => ({
     mkdir: jest.fn().mockResolvedValue(undefined),
   },
   rmSync: jest.fn(),
+  mkdtempSync: jest.requireActual('fs').mkdtempSync,
+}));
+
+// Mock the path module
+jest.mock('path', () => ({
+  join: jest.fn((...args) => args.join('/')),
+  dirname: jest.fn((path) => path.substring(0, path.lastIndexOf('/'))),
 }));
 
 jest.mock('path');
@@ -35,8 +42,9 @@ describe('Reporter', () => {
   let runDir: string;
 
   beforeEach(async () => {
-    runDir = path.join(__dirname, 'temp-reporter');
-    await rmSync(runDir, { recursive: true, force: true });
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(process.cwd(), 'temp-reporter-'));
+    runDir = tempDir;
     MockedFsPromises.mkdir.mockResolvedValue(undefined);
     await fs.promises.mkdir(runDir, { recursive: true });
 
@@ -59,7 +67,7 @@ describe('Reporter', () => {
   });
 
   afterEach(async () => {
-    await rmSync(runDir, { recursive: true, force: true });
+    rmSync(runDir, { recursive: true, force: true });
     jest.clearAllMocks();
   });
 

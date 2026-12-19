@@ -1,7 +1,7 @@
 import { Ledger } from '../src/ledger';
 import { MutantStateMachine, generateMutantId, MutantRecord, BatchRecord } from '../src/state-machine';
 import { Config } from '../src/config';
-import { promises as fs } from 'fs';
+import { promises as fs, mkdtempSync } from 'fs';
 import path from 'path';
 import { rmSync } from 'fs';
 
@@ -12,8 +12,9 @@ describe('MutantStateMachine', () => {
   let config: Config;
 
   beforeEach(async () => {
-    runDir = path.join(__dirname, 'temp-state-machine');
-    await rmSync(runDir, { recursive: true, force: true });
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(__dirname, 'temp-state-machine-'));
+    runDir = tempDir;
     await fs.mkdir(runDir, { recursive: true });
     
     ledger = new Ledger(runDir);

@@ -2,7 +2,7 @@ import { SonarGate } from '../src/sonar-gate';
 import { Ledger } from '../src/ledger';
 import { Config } from '../src/config';
 import { spawn, ChildProcess } from 'child_process';
-import { promises as fs } from 'fs';
+import { promises as fs, mkdtempSync } from 'fs';
 import path from 'path';
 import { rmSync } from 'fs';
 
@@ -27,7 +27,9 @@ describe('SonarGate', () => {
   let runDir: string;
 
   beforeEach(() => {
-    runDir = path.join(__dirname, 'temp-sonar-gate');
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(__dirname, 'temp-sonar-gate-'));
+    runDir = tempDir;
     
     // Create a mock ledger
     ledger = {
@@ -329,17 +331,45 @@ describe('SonarGate', () => {
 
     it('should log events to ledger', async () => {
       const mockChild = {
-        stdout: { on: jest.fn((event, callback) => {
-          if (event === 'data') {
-            callback(JSON.stringify({ analysis: { status: 'GREEN' } }));
-          }
-        }) },
-        stderr: { on: jest.fn((event, callback) => {}) },
+        stdout: {
+          on: jest.fn((event, callback) => {
+            if (event === 'data') {
+              callback(Buffer.from(JSON.stringify({ analysis: { status: 'GREEN' } })));
+            }
+            return this;
+          }) as any,
+          pipe: jest.fn() as any,
+          unpipe: jest.fn() as any,
+          push: jest.fn() as any,
+          emit: jest.fn() as any,
+          readable: true,
+          readableEnded: false,
+          readableHighWaterMark: 0,
+          readableLength: 0,
+          readableObjectMode: false,
+          destroyed: false
+        },
+        stderr: {
+          on: jest.fn((event, callback) => {
+            return this;
+          }) as any,
+          pipe: jest.fn() as any,
+          unpipe: jest.fn() as any,
+          push: jest.fn() as any,
+          emit: jest.fn() as any,
+          readable: true,
+          readableEnded: false,
+          readableHighWaterMark: 0,
+          readableLength: 0,
+          readableObjectMode: false,
+          destroyed: false
+        },
         on: jest.fn((event, callback) => {
           if (event === 'close') {
             callback(0);
           }
-        }),
+          return this;
+        }) as any,
         error: null
       };
 
@@ -399,21 +429,49 @@ describe('SonarGate', () => {
       mockedSpawn.mockImplementation((cmd, args, options) => {
         callCount++;
         const mockChild: ChildProcess = {
-          stdout: { on: jest.fn((event, callback) => {
-            if (event === 'data') {
-              if (callCount === 3) {
-                callback(JSON.stringify({ analysis: { status: 'GREEN' } }));
-              } else {
-                callback(JSON.stringify({ analysis: { status: 'YELLOW' } }));
+          stdout: {
+            on: jest.fn((event, callback) => {
+              if (event === 'data') {
+                if (callCount === 3) {
+                  callback(Buffer.from(JSON.stringify({ analysis: { status: 'GREEN' } })));
+                } else {
+                  callback(Buffer.from(JSON.stringify({ analysis: { status: 'YELLOW' } })));
+                }
               }
-            }
-          }) },
-          stderr: { on: jest.fn((event, callback) => {}) },
-          on: jest.fn((event, callback) => {
+              return this;
+            }) as any,
+            pipe: jest.fn() as any,
+            unpipe: jest.fn() as any,
+            push: jest.fn() as any,
+            emit: jest.fn() as any,
+            readable: true,
+            readableEnded: false,
+            readableHighWaterMark: 0,
+            readableLength: 0,
+            readableObjectMode: false,
+            destroyed: false
+          },
+          stderr: {
+            on: jest.fn((event, callback) => {
+              return this;
+            }) as any,
+            pipe: jest.fn() as any,
+            unpipe: jest.fn() as any,
+            push: jest.fn() as any,
+            emit: jest.fn() as any,
+            readable: true,
+            readableEnded: false,
+            readableHighWaterMark: 0,
+            readableLength: 0,
+            readableObjectMode: false,
+            destroyed: false
+          },
+          on: jest.fn((event: string, callback?: (...args: any[]) => void) => {
             if (event === 'close') {
-              callback(0);
+              callback?.(0);
             }
-          }),
+            return this;
+          }) as any,
           error: null
         };
         return mockChild;
@@ -605,17 +663,45 @@ describe('SonarGate', () => {
 
     it('should return false when gate is not GREEN', async () => {
       const mockChild = {
-        stdout: { on: jest.fn((event, callback) => {
-          if (event === 'data') {
-            callback(JSON.stringify({ analysis: { status: 'RED' } }));
-          }
-        }) },
-        stderr: { on: jest.fn((event, callback) => {}) },
+        stdout: {
+          on: jest.fn((event, callback) => {
+            if (event === 'data') {
+              callback(Buffer.from(JSON.stringify({ analysis: { status: 'RED' } })));
+            }
+            return this;
+          }) as any,
+          pipe: jest.fn() as any,
+          unpipe: jest.fn() as any,
+          push: jest.fn() as any,
+          emit: jest.fn() as any,
+          readable: true,
+          readableEnded: false,
+          readableHighWaterMark: 0,
+          readableLength: 0,
+          readableObjectMode: false,
+          destroyed: false
+        },
+        stderr: {
+          on: jest.fn((event, callback) => {
+            return this;
+          }) as any,
+          pipe: jest.fn() as any,
+          unpipe: jest.fn() as any,
+          push: jest.fn() as any,
+          emit: jest.fn() as any,
+          readable: true,
+          readableEnded: false,
+          readableHighWaterMark: 0,
+          readableLength: 0,
+          readableObjectMode: false,
+          destroyed: false
+        },
         on: jest.fn((event, callback) => {
           if (event === 'close') {
             callback(0);
           }
-        }),
+          return this;
+        }) as any,
         error: null
       };
 
@@ -746,13 +832,42 @@ describe('SonarGate', () => {
     // TODO: mock drift, tracked
     it.skip('should execute command successfully', async () => {
       const mockChild = {
-        stdout: { on: jest.fn((event, callback) => {}) },
-        stderr: { on: jest.fn((event, callback) => {}) },
+        stdout: {
+          on: jest.fn((event, callback) => {
+            return this;
+          }) as any,
+          pipe: jest.fn() as any,
+          unpipe: jest.fn() as any,
+          push: jest.fn() as any,
+          emit: jest.fn() as any,
+          readable: true,
+          readableEnded: false,
+          readableHighWaterMark: 0,
+          readableLength: 0,
+          readableObjectMode: false,
+          destroyed: false
+        },
+        stderr: {
+          on: jest.fn((event, callback) => {
+            return this;
+          }) as any,
+          pipe: jest.fn() as any,
+          unpipe: jest.fn() as any,
+          push: jest.fn() as any,
+          emit: jest.fn() as any,
+          readable: true,
+          readableEnded: false,
+          readableHighWaterMark: 0,
+          readableLength: 0,
+          readableObjectMode: false,
+          destroyed: false
+        },
         on: jest.fn((event, callback) => {
           if (event === 'close') {
             callback(0);
           }
-        }),
+          return this;
+        }) as any,
         error: null
       };
 

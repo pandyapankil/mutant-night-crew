@@ -3,13 +3,19 @@ import { promises as fs, mkdtempSync } from 'fs';
 import path from 'path';
 import { rmSync, realpathSync } from 'fs';
 
+// Mock the path module for isolated modules
+jest.mock('path', () => ({
+  join: jest.fn((...args) => args.join('/')),
+  dirname: jest.fn((path) => path.substring(0, path.lastIndexOf('/'))),
+}));
+
 describe('Config', () => {
   let config: Config;
   let configPath: string;
 
   beforeEach(async () => {
     // Create unique temp directory for each test to prevent pollution
-    const tempDir = mkdtempSync(path.join(__dirname, 'temp-config-'));
+    const tempDir = mkdtempSync(path.join(process.cwd(), 'temp-config-'));
     configPath = path.join(tempDir, 'config.json');
     config = new Config(configPath);
   });

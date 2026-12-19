@@ -1,15 +1,23 @@
 import { Ledger, LedgerEvent } from '../src/ledger';
-import { promises as fs } from 'fs';
+import { promises as fs, mkdtempSync } from 'fs';
 import path from 'path';
 import { rmSync } from 'fs';
+
+// Mock the path module for isolated modules
+jest.mock('path', () => ({
+  join: jest.fn((...args) => args.join('/')),
+  dirname: jest.fn((path) => path.substring(0, path.lastIndexOf('/'))),
+}));
 
 describe('Ledger', () => {
   let ledger: Ledger;
   let runDir: string;
 
   beforeEach(async () => {
-    runDir = path.join(__dirname, 'temp-ledger');
-    await rmSync(runDir, { recursive: true, force: true });
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(process.cwd(), 'temp-ledger-'));
+    runDir = tempDir;
+    // Ensure ledger directory exists before Ledger writes
     await fs.mkdir(runDir, { recursive: true });
     ledger = new Ledger(runDir);
   });

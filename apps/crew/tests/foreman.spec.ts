@@ -4,7 +4,7 @@ import { MutantStateMachine, generateMutantId } from '../src/state-machine';
 import { Config } from '../src/config';
 import { spawn } from 'child_process';
 import path from 'path';
-import { promises as fs } from 'fs';
+import { promises as fs, mkdtempSync } from 'fs';
 import { rm } from 'fs/promises';
 
 // Mock external dependencies
@@ -73,8 +73,9 @@ describe('Foreman', () => {
   let runDir: string;
 
   beforeEach(async () => {
-    runDir = path.join(__dirname, 'temp-foreman');
-    await rm(runDir, { recursive: true, force: true });
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(__dirname, 'temp-foreman-'));
+    runDir = tempDir;
     await fs.mkdir(runDir, { recursive: true });
 
     // Create mock ledger

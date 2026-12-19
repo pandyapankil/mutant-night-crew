@@ -4,6 +4,7 @@ import { MutantStateMachine, type MutantState } from '../src/state-machine';
 import { Config } from '../src/config';
 import path from 'path';
 import { mkdir, rm } from 'fs/promises';
+import { mkdtempSync } from 'fs';
 
 describe('Triager', () => {
   let tempDir: string;
@@ -13,8 +14,8 @@ describe('Triager', () => {
   let triager: Triager;
 
   beforeEach(async () => {
-    tempDir = path.join(__dirname, 'temp-smoke-test');
-    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    // Create unique temp directory for each test to prevent pollution
+    tempDir = mkdtempSync(path.join(__dirname, 'temp-triager-'));
     await mkdir(tempDir, { recursive: true });
 
     // Create real instances

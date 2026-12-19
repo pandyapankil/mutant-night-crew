@@ -27,7 +27,9 @@ describe('Verifier', () => {
   let runDir: string;
 
   beforeEach(() => {
-    runDir = '/tmp/test-verifier';
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = require('fs').mkdtempSync(require('path').join(__dirname, 'temp-verifier-'));
+    runDir = tempDir;
     
     // Create mock instances
     ledger = new MockedLedger(runDir) as jest.Mocked<Ledger>;

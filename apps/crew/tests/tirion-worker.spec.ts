@@ -3,7 +3,7 @@ import { Ledger } from '../src/ledger';
 import { MutantStateMachine } from '../src/state-machine';
 import { Config } from '../src/config';
 import { spawn } from 'child_process';
-import { promises as fs } from 'fs';
+import { promises as fs, mkdtempSync } from 'fs';
 import path from 'path';
 import { rmSync } from 'fs';
 
@@ -26,8 +26,9 @@ describe('TirionHand', () => {
   let runDir: string;
 
   beforeEach(async () => {
-    runDir = path.join(__dirname, 'temp-tirion-worker');
-    await rmSync(runDir, { recursive: true, force: true });
+    // Create unique temp directory for each test to prevent pollution
+    const tempDir = mkdtempSync(path.join(__dirname, 'temp-tirion-worker-'));
+    runDir = tempDir;
     await fs.mkdir(runDir, { recursive: true });
 
     // Mock ledger

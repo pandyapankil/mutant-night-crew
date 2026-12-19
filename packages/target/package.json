@@ -4,8 +4,8 @@
   "description": "Target package for mutation testing (cron-parser)",
   "private": true,
   "scripts": {
-    "test": "jest",
-    "test:coverage": "jest --coverage",
+    "test": "TZ=UTC jest",
+    "test:coverage": "TZ=UTC jest --coverage",
     "test:watch": "jest --watch",
     "build": "tsc",
     "stryker": "npx @stryker-mutator/core run"

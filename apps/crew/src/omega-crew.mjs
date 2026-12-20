@@ -23,11 +23,11 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
   const society = harness.defineSociety({
     name: 'night-crew', 
     members: [
-      {name: 'foreman', duty: 'pace queue, budget', capacity: 1},
-      {name: 'triager', duty: 'classify mutants', capacity: 1},
-      {name: 'tirion-hand', duty: 'run Tirion CLI batches', capacity: 1},
-      {name: 'verifier', duty: 'kill proof + gate', capacity: 1},
-      {name: 'reporter', duty: 'morning report artifacts', capacity: 1}
+      {name: 'foreman', duty: 'pace queue, budget', capacity: 50},
+      {name: 'triager', duty: 'classify mutants', capacity: 50},
+      {name: 'tirion-hand', duty: 'run Tirion CLI batches', capacity: 50},
+      {name: 'verifier', duty: 'kill proof + gate', capacity: 50},
+      {name: 'reporter', duty: 'morning report artifacts', capacity: 50}
     ]
   })
   

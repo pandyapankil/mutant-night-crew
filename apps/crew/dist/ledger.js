@@ -88,6 +88,8 @@ export class Ledger {
         this.filePath = path.join(runDir, 'ledger.jsonl');
     }
     async initialize() {
+        const dir = path.dirname(this.filePath);
+        await fs.mkdir(dir, { recursive: true });
         try {
             await fs.access(this.filePath);
             // Load existing ledger to get last sequence and hash

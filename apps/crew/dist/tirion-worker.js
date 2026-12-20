@@ -34,8 +34,7 @@ export class TirionHand {
         });
         // Prepare Tirion environment
         const env = {
-            ...process.env,
-            PATH: '/usr/local/bin:/usr/bin:/bin:/home/tirion/.local/bin',
+            PATH: '/usr/local/bin:/usr/bin:/bin',
             HOME: process.env.HOME || '/home/tirion',
             TIRION_HOME: process.env.TIRION_HOME || process.env.HOME,
             TZ: 'UTC',
@@ -55,7 +54,7 @@ export class TirionHand {
         }
         // Prepare Tirion command
         const targetDir = path.join(process.cwd(), 'packages/target');
-        const tirionCmd = `tirion -C "${targetDir}" \\
+        const tirionCmd = `$HOME/.local/bin/tirion -C "${targetDir}" \\
       --mode build \\
       --prompt - \\
       --format result-json \\
@@ -68,7 +67,7 @@ export class TirionHand {
         console.log(`Command: ${tirionCmd}`);
         try {
             // Execute Tirion command
-            const result = await this.executeCommand(tirionCmd, '', tirionConfig.timeout);
+            const result = await this.executeCommand(tirionCmd, env, tirionConfig.timeout);
             // Clear timeout
             clearTimeout(this.timeout);
             // Parse result
@@ -99,7 +98,7 @@ export class TirionHand {
     async executeCommand(command, env, timeout) {
         return new Promise((resolve, reject) => {
             const process = spawn('bash', ['-c', command], {
-                env,
+                env: { ...env, PATH: '/usr/local/bin:/usr/bin:/bin' },
                 timeout: timeout * 1000,
                 stdio: ['pipe', 'pipe', 'pipe'],
             });
@@ -123,10 +122,16 @@ export class TirionHand {
                 reject(error);
             });
             // Handle timeout
-            setTimeout(() => {
-                process.kill('SIGTERM');
+            const timeoutId = setTimeout(() => {
+                if (typeof process.kill === 'function') {
+                    process.kill('SIGTERM');
+                }
                 reject(new Error(`Command timed out after ${timeout} seconds`));
             }, timeout * 1000);
+            // Unref the timeout to prevent blocking process exit
+            if (timeoutId.unref) {
+                timeoutId.unref();
+            }
         });
     }
     async parseResult(resultFile) {

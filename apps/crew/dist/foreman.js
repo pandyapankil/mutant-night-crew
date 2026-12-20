@@ -1,4 +1,4 @@
-import { generateMutantId } from './state-machine.js';
+import { generateMutantId } from './state-machine';
 import path from 'path';
 import { promises as fs } from 'fs';
 export class Foreman {

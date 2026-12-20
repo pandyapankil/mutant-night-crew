@@ -288,27 +288,15 @@ export class Verifier {
     }
     async checkSnapshotAssertions(candidatePatch) {
         // Check for snapshot-only assertions in the candidate patch
-        try {
-            // This would parse the patch file and check for snapshot assertions
-            // For now, return true (mock implementation)
-            return true;
-        }
-        catch (error) {
-            console.error('Error checking snapshot assertions:', error);
-            return false;
-        }
+        // This would parse the patch file and check for snapshot assertions
+        // For now, return true (mock implementation)
+        return true;
     }
     async checkSemanticAssertions(candidatePatch) {
         // Check for semantic assertions in the candidate patch
-        try {
-            // This would parse the patch file and check for semantic assertions
-            // For now, return true (mock implementation)
-            return true;
-        }
-        catch (error) {
-            console.error('Error checking semantic assertions:', error);
-            return false;
-        }
+        // This would parse the patch file and check for semantic assertions
+        // For now, return true (mock implementation)
+        return true;
     }
     async measureSuiteRuntime() {
         const targetDir = path.join(process.cwd(), 'packages/target');

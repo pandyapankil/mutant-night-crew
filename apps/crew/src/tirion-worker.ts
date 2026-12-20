@@ -84,7 +84,7 @@ export class TirionHand {
 
     try {
       // Execute Tirion command
-      const result = await this.executeCommand(tirionCmd, '', tirionConfig.timeout);
+      const result = await this.executeCommand(tirionCmd, env, tirionConfig.timeout);
       
       // Clear timeout
       clearTimeout(this.timeout);
@@ -122,7 +122,7 @@ export class TirionHand {
   private async executeCommand(command: string, env: any, timeout: number): Promise<any> {
     return new Promise((resolve, reject) => {
       const process = spawn('bash', ['-c', command], {
-        env,
+        env: {...env, PATH: '/usr/local/bin:/usr/bin:/bin'},
         timeout: timeout * 1000,
         stdio: ['pipe', 'pipe', 'pipe'],
       });

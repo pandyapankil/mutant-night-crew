@@ -1,6 +1,6 @@
-import { Ledger } from './ledger.js';
-import { MutantStateMachine } from './state-machine.js';
-import { Config } from './config.js';
+import { Ledger } from './ledger';
+import { MutantStateMachine } from './state-machine';
+import { Config } from './config';
 export declare class Foreman {
     private ledger;
     private stateMachine;

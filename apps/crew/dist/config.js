@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import path from 'path';
 import { promises as fs } from 'fs';
 // Target configuration schema
 const targetConfigSchema = z.object({
@@ -128,6 +129,8 @@ export class Config {
         return defaultConfig;
     }
     async save() {
+        const dir = path.dirname(this.configPath);
+        await fs.mkdir(dir, { recursive: true });
         await fs.writeFile(this.configPath, JSON.stringify(this.config, null, 2));
     }
     get() {

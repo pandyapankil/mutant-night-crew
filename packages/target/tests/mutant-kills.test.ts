@@ -865,3 +865,85 @@ describe('CronField.sorter mutant kill tests', () => {
     });
   });
 });
+
+describe('CronDayOfWeek mutant kill tests', () => {
+  describe('isValidChar method mutant kill tests', () => {
+    // Test for mutant at line 27: /^[0-7]?L/ (missing $ at end)
+    // This mutant would allow invalid characters like "L5" or "12L"
+    test('should reject invalid characters that end with L but have extra digits', () => {
+      // Real code: should reject "8L" (invalid, has extra digit after L)
+      expect(CronDayOfWeek.isValidChar('8L')).toBe(false);
+      
+      // Real code: should reject "L5" (invalid, has digit before L)
+      expect(CronDayOfWeek.isValidChar('L5')).toBe(false);
+      
+      // Real code: should reject "12L" (invalid, has multiple digits before L)
+      expect(CronDayOfWeek.isValidChar('12L')).toBe(false);
+    });
+    
+    test('should accept valid L characters', () => {
+      // Real code: should accept "L" (valid)
+      expect(CronDayOfWeek.isValidChar('L')).toBe(true);
+      
+      // Real code: should accept "0L" (valid)
+      expect(CronDayOfWeek.isValidChar('0L')).toBe(true);
+      
+      // Real code: should accept "7L" (valid)
+      expect(CronDayOfWeek.isValidChar('7L')).toBe(true);
+    });
+  });
+  
+  describe('validChars getter mutant kill tests', () => {
+    // Test for mutant at line 31: /^(?:[?,*\dLH#/-]|H\(\D+-\d+\))+$/
+    // This mutant would allow letters in the first part of H range like "H(A-5)"
+    test('should reject letters in first part of H range', () => {
+      // Real code: should reject "H(A-5)" (invalid, letter in first part)
+      expect(CronDayOfWeek.validChars.test('H(A-5)')).toBe(false);
+      
+      // Real code: should reject "H(X-10)" (invalid, letter in first part)
+      expect(CronDayOfWeek.validChars.test('H(X-10)')).toBe(false);
+    });
+    
+    // Test for mutant at line 31: /^(?:[?,*\dLH#/-]|H\(\d+-\d\))+$/
+    // This mutant would allow non-digit in second part of H range like "H(5-9)"
+    test('should reject non-digits in second part of H range', () => {
+      // Real code: should reject "H(5-A)" (invalid, letter in second part)
+      expect(CronDayOfWeek.validChars.test('H(5-A)')).toBe(false);
+      
+      // Real code: should reject "H(10-X)" (invalid, letter in second part)
+      expect(CronDayOfWeek.validChars.test('H(10-X)')).toBe(false);
+    });
+    
+    // Test for mutant at line 31: /^(?:[?,*\dLH#/-]|H\(\d+-\D+\))+$/
+    // This mutant would allow letters in second part of H range like "H(5-A)"
+    test('should reject letters in second part of H range', () => {
+      // Real code: should reject "H(5-A)" (invalid, letter in second part)
+      expect(CronDayOfWeek.validChars.test('H(5-A)')).toBe(false);
+      
+      // Real code: should reject "H(10-B)" (invalid, letter in second part)
+      expect(CronDayOfWeek.validChars.test('H(10-B)')).toBe(false);
+    });
+    
+    test('should accept valid H ranges', () => {
+      // Real code: should accept "H(1-5)" (valid)
+      expect(CronDayOfWeek.validChars.test('H(1-5)')).toBe(true);
+      
+      // Real code: should accept "H(0-23)" (valid)
+      expect(CronDayOfWeek.validChars.test('H(0-23)')).toBe(true);
+      
+      // Real code: should accept "H(8-17)" (valid)
+      expect(CronDayOfWeek.validChars.test('H(8-17)')).toBe(true);
+    });
+    
+    test('should accept valid complex patterns', () => {
+      // Real code: should accept "1,2,3*L" (valid)
+      expect(CronDayOfWeek.validChars.test('1,2,3*L')).toBe(true);
+      
+      // Real code: should accept "?/2" (valid)
+      expect(CronDayOfWeek.validChars.test('?/2')).toBe(true);
+      
+      // Real code: should accept "H(1-5),L" (valid)
+      expect(CronDayOfWeek.validChars.test('H(1-5),L')).toBe(true);
+    });
+  });
+});

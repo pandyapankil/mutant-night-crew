@@ -140,7 +140,7 @@ async function executeBatchReal(batch) {
     
     // Write prompt file
     const promptFile = path.join(promptsDir, `${batch.batchId}.txt`)
-    const promptContent = `APPEND tests to packages/target/tests/mutant-kills.test.ts killing these surviving mutants; pass on real code, fail under each mutant; no src changes; no snapshots; run the mutant-kills jest file\n` + 
+    const promptContent = `APPEND tests to packages/target/tests/mutant-kills.test.ts killing these mutants.\nPass on real code, fail under each mutant. ONLY edit that one file.\nONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills.test.ts --runInBand.\nDo NOT run stryker, mutation testing, full suite, or coverage. No snapshots. Finish quickly.\n` + 
       batch.mutants.map(mutant => 
         `${mutant.file},${mutant.location.start.line},${mutant.mutator},${mutant.replacement},${mutant.id}`
       ).join('\n')
@@ -161,10 +161,10 @@ async function executeBatchReal(batch) {
       '--mode', 'build',
       '--build-base-model', 'glm-4.5-flash',
       '--access', 'workspace',
-      '--max-model-requests', '60'
+      '--max-model-requests', '40'
     ], {
       env,
-      timeout: 1800000 // 30 minutes
+      timeout: 1200000 // 20 minutes
     })
     
     // Log file
@@ -197,6 +197,12 @@ async function executeBatchReal(batch) {
     // Check if source files were modified
     const {stdout:diffOut}=await execFileAsync('git',['diff','--name-only','HEAD','packages/target/src']);
     if(diffOut.trim()){await execFileAsync('git',['checkout','--','packages/target/src']);return{ok:false,rejected:true};}
+    
+    // On execution failure/timeout/rejection, checkout test file before returning {ok:false}
+    if (!executionResult || !executionResult.ok) {
+      await execFileAsync('git', ['checkout', '--', 'packages/target/tests/mutant-kills.test.ts']);
+    }
+    
     return executionResult;
 
     

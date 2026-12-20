@@ -259,6 +259,46 @@ This is a hackathon project. Contributions are welcome but please follow the est
 
 MIT License - see LICENSE file for details.
 
+## 🔧 Omega Crew
+
+The Omega crew is a team of specialized AI agents that work together overnight to process mutation testing batches:
+
+### Society Structure
+
+The crew operates as a defined Omega society with specialized members:
+
+- **Foreman**: Queue management, pacing, and batch claiming
+- **Triager**: Classifies mutants as killable/equivalent-suspected/needs-human
+- **Tirion Hand**: Supervises Tirion CLI invocations for test generation
+- **Verifier**: Runs executable acceptance proofs (tests pass on real code, fail on mutants)
+- **Reporter**: Generates JSON batch reports and manages artifacts
+
+### Governed Processes
+
+Each batch processed through the Omega crew follows these strict principles:
+
+1. **Sequential Processing**: Concurrency 1 to respect memory constraints
+2. **Budget Governance**: 20M token budget per batch with tracking
+3. **Fail Closed**: Batch errors are recorded but processing continues
+4. **Artifact Management**: JSON reports stored in runs/artifacts/
+5. **Ledger Truth**: Hash-chained JSONL ledger as source of truth
+
+### Verification
+
+The Verifier agent provides honest acceptance proofs:
+- Executes tests against real code (should pass)
+- Executes tests against mutants (should fail)
+- Uses node -e exit codes for verdict validation
+- No silent ignores - all mutants are accounted for
+
+### Artifacts
+
+The Reporter agent maintains a complete audit trail:
+- JSON batch reports with detailed metadata
+- Hash-chained ledger entries
+- Budget tracking and token consumption
+- Honest refusal reporting for suspected equivalents
+
 ## 🔗 Links
 
 - [SonarQube Cloud](https://sonarcloud.io)

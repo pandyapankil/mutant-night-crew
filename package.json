@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "demo:plug": "node scripts/demo-plug.mjs",
+    "omega:smoke": "node scripts/omega-smoke.mjs",
     "nightshift": "node apps/crew/src/supervisor.mjs",
     "test": "npm run test:crew && npm run test:target",
     "test:crew": "cd apps/crew && npm test",

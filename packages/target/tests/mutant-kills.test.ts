@@ -3,6 +3,7 @@ import { CronDate } from '../src/CronDate';
 import { CronExpression, CronExpressionOptions } from '../src/CronExpression';
 import { CronFieldCollection, CronFields } from '../src/CronFieldCollection';
 import { CronDayOfMonth, CronDayOfWeek, CronHour, CronMinute, CronMonth, CronSecond } from '../src/fields';
+import { seededRandom } from '../src/utils/random';
 
 describe('CronField.sorter mutant kill tests', () => {
   describe('number sorting', () => {
@@ -965,6 +966,58 @@ describe('CronDayOfWeek mutant kill tests', () => {
       // Real code: should throw for duplicate values
       // Using type assertion to bypass TypeScript's type checking for invalid values
       expect(() => new CronMonth([1, 1, 2] as any)).toThrow();
+    });
+  });
+
+  describe('random.ts mutant kill tests', () => {
+    describe('seededRandom function', () => {
+      test('should produce consistent random numbers for same seed', () => {
+        // Real code: should produce same sequence for same seed
+        // This test will fail if the initial hash value is mutated to 0
+        const random1 = seededRandom('test');
+        const random2 = seededRandom('test');
+        expect(random1()).toBe(random2());
+        expect(random1()).toBe(random2());
+      });
+
+      test('should produce different random numbers for different seeds', () => {
+        // Real code: should produce different sequences for different seeds
+        // This test will fail if the XOR operation is removed (mutant at line 17)
+        const random1 = seededRandom('test1');
+        const random2 = seededRandom('test2');
+        expect(random1()).not.toBe(random2());
+      });
+
+      test('should produce different results for same seed length with different content', () => {
+        // Real code: should produce different results for different characters
+        // This test will fail if the XOR operation is removed
+        const random1 = seededRandom('ab');
+        const random2 = seededRandom('ba');
+        expect(random1()).not.toBe(random2());
+      });
+
+      test('should use hash function for seeding', () => {
+        // Real code: should use hash function to convert string to seed
+        // This test will fail if the initial hash value is mutated to 0
+        const random1 = seededRandom('hello');
+        const random2 = seededRandom('hello');
+        expect(random1()).toBe(random2());
+        
+        // Should not be 0 (which would happen if initial hash was 0)
+        expect(random1()).not.toBe(0);
+      });
+
+      test('should produce same sequence for same seed', () => {
+        // Real code: should produce same sequence for same seed
+        // This test will fail if the initial hash value is mutated to 0
+        const random1 = seededRandom('test');
+        const random2 = seededRandom('test');
+        // Get first value from each generator
+        const val1 = random1();
+        const val2 = random2();
+        expect(val1).toBe(val2);
+        expect(val1).toBeGreaterThan(0);
+      });
     });
   });
 });

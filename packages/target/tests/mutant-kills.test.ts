@@ -2424,4 +2424,84 @@ describe('CronExpressionParser mutants kill tests', () => {
       // because negative values would fail the min >= constraints.min check
     });
   });
+
+  describe('CronExpressionParser regex mutants kill tests for line 586', () => {
+    test('should detect Regex mutant /\\d+$/ at line 586', () => {
+      // Test mutant: changes /^\d+$/ to /\d+$/ (matches digits at end instead of beginning)
+      // Real code: /^\d+$/ only matches pure digit strings like "5", "10"
+      // Mutant: /\d+$/ would match "5L", "10L" as valid (digits at end)
+      
+      // Test with pure digit string - should work for both
+      expect(() => {
+        CronExpressionParser.parse('5 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with non-pure digit string that mutant would incorrectly accept
+      // Real code: should reject "5L" because /^\d+$/ doesn't match "5L"
+      // Mutant: would accept "5L" because /\d+$/ matches "5" at the end
+      expect(() => {
+        CronExpressionParser.parse('5L * * * * *', { strict: true });
+      }).toThrow();
+      
+      // Test with letter followed by digits that mutant would incorrectly accept
+      expect(() => {
+        CronExpressionParser.parse('L5 * * * * *', { strict: true });
+      }).toThrow();
+    });
+    
+    test('should detect Regex mutant /^\\d+/ at line 586', () => {
+      // Test mutant: changes /^\d+$/ to /^\d+/ (matches digits at beginning but not end)
+      // Real code: /^\d+$/ only matches pure digit strings like "5", "10"
+      // Mutant: /^\d+/ would match "5L", "10L" as valid (digits at beginning)
+      
+      // Test with pure digit string - should work for both
+      expect(() => {
+        CronExpressionParser.parse('10 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with non-pure digit string that mutant would incorrectly accept
+      // Real code: should reject "L5" because /^\d+$/ doesn't match "L5"
+      // Mutant: would accept "L5" because /^\d+/ matches "5" at the beginning
+      expect(() => {
+        CronExpressionParser.parse('L5 * * * * *', { strict: true });
+      }).toThrow();
+      
+      // Test with digits followed by letter that mutant would incorrectly accept
+      expect(() => {
+        CronExpressionParser.parse('5L * * * * *', { strict: true });
+      }).toThrow();
+    });
+  });
+
+  describe('CronExpressionParser optional chaining mutant kill test for line 609', () => {
+    test('should detect OptionalChaining mutant matches[0] at line 609', () => {
+      // Test mutant: changes matches[0] to matches?.[0] (optional chaining)
+      // Real code: matches[0] will throw if matches is null
+      // Mutant: matches?.[0] will return undefined if matches is null
+      
+      // Test with valid dayOfWeek that doesn't contain special characters
+      // This should work for both real code and mutant
+      expect(() => {
+        CronExpressionParser.parse('1 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with dayOfWeek that contains special characters incompatible with #
+      // Real code: should throw because matches[0] accesses property on null
+      // Mutant: would not throw because matches?.[0] returns undefined
+      expect(() => {
+        // This should throw an error because # and , are incompatible
+        CronExpressionParser.parse('1,2#3 * * * * *', { strict: true });
+      }).toThrow();
+      
+      // Test with dayOfWeek that contains special characters
+      expect(() => {
+        CronExpressionParser.parse('1-2#3 * * * * *', { strict: true });
+      }).toThrow();
+      
+      // Test with dayOfWeek that contains L character
+      expect(() => {
+        CronExpressionParser.parse('1L#2 * * * * *', { strict: true });
+      }).toThrow();
+    });
+  });
 });

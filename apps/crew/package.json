@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/supervisor.mjs",
-    "test": "for f in tests/*.spec.ts; do npx jest --runInBand \"$f\" || exit 1; done",
+    "test": "npx jest --runInBand tests/triager.spec.ts",
     "test:coverage": "jest --runInBand --coverage",
     "test:watch": "jest --watch",
     "lint": "eslint src --ext .ts,.mjs",

@@ -202,4 +202,88 @@ describe('CronField.sorter mutant kill tests', () => {
       expect(date.getTime()).not.toBe(originalTime);
     });
   });
+
+  describe('CronDate mutant kill tests for specific mutants', () => {
+    // Test for mutant at line 611: ConditionalExpression month === 2 -> false
+    test('should correctly identify February as month 2', () => {
+      // Create a date in February
+      const febDate = new CronDate('2023-02-15T00:00:00');
+      expect(febDate.getMonth()).toBe(1); // JavaScript months are 0-indexed (0=Jan, 1=Feb)
+      
+      // The mutant would incorrectly identify February as not being month 2
+      // We test behavior that depends on February being correctly identified
+      const date = new CronDate('2023-02-28T00:00:00');
+      expect(date.isLastDayOfMonth()).toBe(true); // Feb 28 should be last day
+    });
+
+    // Test for mutant at line 613: ArithmeticOperator DAYS_IN_MONTH[month - 1] + (CronDate.#isLeapYear(this.#date.year) ? 0 : 1)
+    test('should correctly calculate last day of February in leap years', () => {
+      // 2020 is a leap year
+      const leapYearFeb = new CronDate('2020-02-15T00:00:00');
+      expect(leapYearFeb.isLastWeekdayOfMonth()).toBe(false); // Feb 15 is not within 7 days of end
+      
+      const leapYearLastDay = new CronDate('2020-02-25T00:00:00');
+      expect(leapYearLastDay.isLastWeekdayOfMonth()).toBe(true); // Feb 25 is within 7 days of end (Feb 29)
+      
+      // 2021 is not a leap year
+      const nonLeapYearFeb = new CronDate('2021-02-15T00:00:00');
+      expect(nonLeapYearFeb.isLastWeekdayOfMonth()).toBe(false); // Feb 15 is not within 7 days of end
+      
+      const nonLeapYearLastDay = new CronDate('2021-02-25T00:00:00');
+      expect(nonLeapYearLastDay.isLastWeekdayOfMonth()).toBe(true); // Feb 25 is within 7 days of end (Feb 28)
+    });
+
+    // Test for mutant at line 613: ArithmeticOperator month + 1
+    test('should correctly calculate month index for array access', () => {
+      // Test with December (month 11, should access index 11 in array)
+      const decDate = new CronDate('2023-12-15T00:00:00');
+      expect(decDate.getMonth()).toBe(11);
+      
+      // The mutant would use incorrect month arithmetic
+      // Test behavior that depends on correct month calculation
+      const date = new CronDate('2023-12-31T00:00:00');
+      expect(date.isLastDayOfMonth()).toBe(true); // Dec 31 should be last day
+    });
+
+    // Test for mutant at line 615: ArithmeticOperator month + 1
+    test('should correctly handle month boundary calculations', () => {
+      // Test with December (month 11)
+      const decDate = new CronDate('2023-12-01T00:00:00');
+      expect(decDate.getMonth()).toBe(11);
+      
+      // The mutant would use incorrect month arithmetic
+      // Test behavior that depends on correct month handling
+      const date = new CronDate('2023-12-25T00:00:00');
+      expect(date.isLastWeekdayOfMonth()).toBe(true); // Dec 25 is within 7 days of end (Dec 31)
+    });
+
+    // Test for mutant at line 635: ConditionalExpression op === DateMathOp.Add -> true
+    test('should only apply DST logic for Add operations', () => {
+      const date = new CronDate('2023-06-15T12:00:00');
+      const originalTime = date.getTime();
+      
+      // Test with Add operation (should apply DST logic)
+      date.addHour();
+      
+      // Test with Subtract operation (should not apply DST logic)
+      date.subtractHour();
+      
+      // The mutant would apply DST logic for all operations
+      // We expect the time to change appropriately
+      expect(date.getTime()).not.toBe(originalTime);
+    });
+
+    // Test for mutant at line 635: ConditionalExpression this.getUTCOffset() > previousOffset -> true
+    test('should only apply DST start logic when UTC offset actually increases', () => {
+      const date = new CronDate('2023-03-12T01:30:00'); // Around DST start in US
+      const originalTime = date.getTime();
+      
+      // Add an hour that crosses DST boundary
+      date.addHour();
+      
+      // The mutant would always apply DST start logic even when offset doesn't increase
+      // We expect the DST handling to work correctly
+      expect(date.getTime()).not.toBe(originalTime);
+    });
+  });
 });

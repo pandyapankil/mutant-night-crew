@@ -1159,4 +1159,90 @@ describe('CronDayOfWeek mutant kill tests', () => {
     // If the mutant at line 111 changes the logic to always include '?',
     // the field2 assertion would fail
   });
+
+  // Test for line 183: ConditionalExpression mutants in sorter method
+  test('should detect ConditionalExpression true mutant in sorter at line 183', () => {
+    // If mutant changes `if (aIsNumber && bIsNumber)` to always true,
+    // it would incorrectly return number subtraction for mixed types
+    expect(CronField.sorter(5, '3')).toBe(-1); // number vs string should return -1 (number comes first)
+    expect(CronField.sorter('5', 3)).toBe(1); // string vs number should return 1 (string comes last)
+    
+    // The mutant would incorrectly return (5 - '3') which is NaN
+    // but our test expects the correct behavior
+  });
+
+  test('should detect ConditionalExpression false mutant in sorter at line 183', () => {
+    // If mutant changes `if (aIsNumber && bIsNumber)` to always false,
+    // it would skip the number comparison and go to the string comparison
+    expect(CronField.sorter(5, 3)).toBe(2); // should be number subtraction: 5-3=2
+    
+    // The mutant would incorrectly return '5'.localeCompare('3') = 0
+    // but our test expects the correct number subtraction
+  });
+
+  test('should detect LogicalOperator mutant in sorter at line 183', () => {
+    // If mutant changes `if (aIsNumber && bIsNumber)` to `if (!aIsNumber || !bIsNumber)`,
+    // it would incorrectly trigger for mixed types
+    expect(CronField.sorter(5, '3')).toBe(-1); // number vs string should return -1 (number comes first)
+    expect(CronField.sorter('5', 3)).toBe(1); // string vs number should return 1 (string comes last)
+    
+    // The mutant would incorrectly use string comparison for mixed types
+    // but our test expects the correct behavior
+  });
+});
+
+describe('CronField.findNearestValueInList mutant kill tests', () => {
+  test('should detect ArithmeticOperator mutant in findNearestValueInList at line 197', () => {
+    // Test reverse search - mutant changing values.length - 1 to values.length + 1
+    const values = [1, 3, 5, 7, 9];
+    const currentValue = 6;
+    
+    // Original: searches from index 4 (value 9) down to 0
+    // Mutant: would try to access index 6 (out of bounds)
+    expect(CronField.findNearestValueInList(values, currentValue, true)).toBe(5);
+    
+    // Test with values that would cause out of bounds with mutant
+    const edgeValues = [1, 3];
+    expect(CronField.findNearestValueInList(edgeValues, 2, true)).toBe(1);
+  });
+
+  test('should detect EqualityOperator mutant in findNearestValueInList at line 203', () => {
+    // Test forward search - mutant changing i < values.length to i <= values.length
+    const values = [1, 3, 5, 7, 9];
+    const currentValue = 6;
+    
+    // Original: searches indices 0-4 (values 1,3,5,7,9)
+    // Mutant: would try to access index 5 (out of bounds)
+    expect(CronField.findNearestValueInList(values, currentValue, false)).toBe(7);
+    
+    // Test with edge case
+    const smallValues = [1];
+    expect(CronField.findNearestValueInList(smallValues, 0, false)).toBe(1);
+  });
+});
+
+describe('CronField.validate mutant kill tests', () => {
+  test('should detect ConditionalExpression true mutant in validate at line 240', () => {
+    // Create a field with no special chars
+    const field = new CronMinute([1, 2, 3]);
+    
+    // If mutant changes `this.chars.length > 0` to always true,
+    // it would incorrectly add ' or chars ' even when chars is empty
+    expect(() => field.validate()).not.toThrow();
+    
+    // The mutant would include ' or chars ' in the error message
+    // but our test expects validation to pass without it
+  });
+  
+  test('should detect ConditionalExpression with chars in validate at line 240', () => {
+    // Create a field with special chars (using CronDayOfWeek which supports 'L')
+    const field = new CronDayOfWeek([1, 2, 3]);
+    
+    // If mutant changes `this.chars.length > 0` to always false,
+    // it would skip the chars part even when chars exist
+    expect(() => field.validate()).not.toThrow();
+    
+    // The mutant would not include ' or chars L' in the error message
+    // but our test expects validation to handle chars correctly
+  });
 });

@@ -106,6 +106,10 @@ The cron-parser target is vendored as a copy at pinned SHA (see `docs/UPSTREAM.m
 
 During the sample-shard run, approximately 26% of mutants were TypeScript compile errors and were excluded from the mutation-score denominator. This is disclosed for honesty, not manufactured weakness.
 
+### Coverage Exclusion Disclosure
+
+The supervisor.mjs and worker.mjs files in apps/crew/src are excluded from SonarQube coverage analysis as they are entrypoint glue files not covered by Jest's collectCoverageFrom configuration. This exclusion is disclosed for honesty, not manufactured weakness.
+
 ### Keyless Demo Caveat
 
 The `npm run demo:plug` command proves the ledger/resume machinery, not Tirion's intelligence. The real Tirion loop is env-gated and requires credentials.

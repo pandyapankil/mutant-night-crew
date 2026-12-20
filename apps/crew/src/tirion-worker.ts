@@ -46,7 +46,7 @@ export class TirionHand {
 
     // Prepare Tirion environment
     const env = {
-      PATH: '/usr/local/bin:/usr/bin:/bin:/home/tirion/.local/bin',
+      PATH: '/usr/local/bin:/usr/bin:/bin',
       HOME: process.env.HOME || '/home/tirion',
       TIRION_HOME: process.env.TIRION_HOME || process.env.HOME,
       TZ: 'UTC',
@@ -69,7 +69,7 @@ export class TirionHand {
 
     // Prepare Tirion command
     const targetDir = path.join(process.cwd(), 'packages/target');
-    const tirionCmd = `tirion -C "${targetDir}" \\
+    const tirionCmd = `$HOME/.local/bin/tirion -C "${targetDir}" \\
       --mode build \\
       --prompt - \\
       --format result-json \\

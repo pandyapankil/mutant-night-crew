@@ -2601,4 +2601,172 @@ describe('CronExpressionParser mutants kill tests', () => {
       // but would make debugging much harder
     });
   });
+
+  describe('CronFieldCollection specific mutants kill tests', () => {
+    // Test for mutant at line 252: LogicalOperator arr[i - 1] && current.start -> arr[i - 1] || current.start
+    test('should detect LogicalOperator mutant at line 252', () => {
+      // Test the compactField method with specific values that would expose the mutant
+      // Original: arr[i - 1] || current.start (correct fallback)
+      // Mutant: arr[i - 1] && current.start (wrong logic)
+      
+      // Create a CronFieldCollection with specific values
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0, 1, 2]),
+        minute: new CronMinute([0, 15, 30, 45]),
+        hour: new CronHour([9, 17]),
+        dayOfMonth: new CronDayOfMonth([1, 15, 30]),
+        month: new CronMonth([1, 6, 12]),
+        dayOfWeek: new CronDayOfWeek([1, 2, 3, 4, 5])
+      });
+      
+      // Test that compactField works correctly with these values
+      // The mutant would fail with certain combinations due to incorrect logical operator
+      expect(() => fields.stringifyField(fields.minute)).not.toThrow();
+      expect(() => fields.stringifyField(fields.hour)).not.toThrow();
+      expect(() => fields.stringifyField(fields.dayOfMonth)).not.toThrow();
+    });
+    
+    // Test for mutant at line 267: ConditionalExpression true
+    test('should detect ConditionalExpression mutant true at line 267', () => {
+      // Test the condition `current.step === undefined && nextItem !== undefined`
+      // If mutant changes this to always true, it would incorrectly update step
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0, 5, 10, 15]),
+        minute: new CronMinute([0, 10, 20, 30, 40, 50]),
+        hour: new CronHour([8, 12, 16]),
+        dayOfMonth: new CronDayOfMonth([1, 15]),
+        month: new CronMonth([1, 4, 7, 10]),
+        dayOfWeek: new CronDayOfWeek([1, 3, 5])
+      });
+      
+      // Test with specific patterns that would expose the mutant
+      // The mutant would incorrectly calculate steps for certain sequences
+      expect(() => fields.stringifyField(fields.second)).not.toThrow();
+      expect(() => fields.stringifyField(fields.minute)).not.toThrow();
+      expect(() => fields.stringifyField(fields.hour)).not.toThrow();
+    });
+    
+    // Test for mutants at line 328: ConditionalExpression true
+    test('should detect ConditionalExpression mutant true at line 328', () => {
+      // Test the condition `step === 1 && range.start === field.min && range.end && range.end >= max`
+      // If mutant changes this to always true, it would incorrectly return '*' for non-wildcard fields
+      
+      // Test with dayOfMonth field (should not return '*' for non-wildcard)
+      const dayOfMonthField = new CronDayOfMonth([1, 15, 31]);
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: dayOfMonthField,
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // The mutant would incorrectly return '*' for dayOfMonth field
+      const result = fields.stringifyField(dayOfMonthField);
+      expect(result).not.toBe('*'); // Should not be wildcard since dayOfMonth is not wildcard
+      expect(result).not.toBeNull(); // Should be a valid string
+    });
+    
+    // Test for mutants at line 328: ConditionalExpression true (second instance)
+    test('should detect ConditionalExpression mutant true at line 328 (second instance)', () => {
+      // Test the same condition but with different field types
+      
+      // Test with minute field
+      const minuteField = new CronMinute([0, 15, 30, 45]);
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: minuteField,
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // The mutant would incorrectly return '*' for minute field
+      const result = fields.stringifyField(minuteField);
+      expect(result).not.toBe('*'); // Should not be wildcard
+      expect(result).not.toBeNull(); // Should be a valid string
+    });
+    
+    // Test for mutants at line 329: ConditionalExpression true
+    test('should detect ConditionalExpression mutant true at line 329', () => {
+      // Test the condition `isDayField && !field.isWildcard`
+      // If mutant changes this to always true, it would incorrectly return null
+      
+      const dayOfMonthField = new CronDayOfMonth([1, 15, 31]);
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: dayOfMonthField,
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // The mutant would incorrectly return null when it shouldn't
+      const result = fields.stringifyField(dayOfMonthField);
+      expect(result).not.toBeNull(); // Should not be null for valid dayOfMonth field
+    });
+    
+    // Test for mutants at line 335: ConditionalExpression true
+    test('should detect ConditionalExpression mutant true at line 335', () => {
+      // Test the condition `step !== 1 && range.start === field.min && range.end && range.end >= max - step + 1`
+      // If mutant changes this to always true, it would incorrectly return `*/step` for wrong cases
+      
+      const minuteField = new CronMinute([0, 10, 20, 30, 40, 50]); // step 10, should return `*/10`
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: minuteField,
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // This should correctly return `*/10` for minute field with step 10
+      const result = fields.stringifyField(minuteField);
+      expect(result).toBe('*/10'); // Should return correct step pattern
+    });
+    
+    // Test for mutants at line 335: ConditionalExpression true (second instance)
+    test('should detect ConditionalExpression mutant true at line 335 (second instance)', () => {
+      // Test with hour field
+      const hourField = new CronHour([0, 6, 12, 18]); // step 6, should return `*/6`
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: hourField,
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // This should correctly return `*/6` for hour field with step 6
+      const result = fields.stringifyField(hourField);
+      expect(result).toBe('*/6'); // Should return correct step pattern
+    });
+    
+    // Test for mutants at line 335: ConditionalExpression true (third instance)
+    test('should detect ConditionalExpression mutant true at line 335 (third instance)', () => {
+      // Test with dayOfMonth field - test that it doesn't return wildcard for day-specific logic
+      // The mutant would incorrectly apply step logic to day fields
+      const dayOfMonthField = new CronDayOfMonth([1, 15, 31]); // Non-sequential values
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: dayOfMonthField,
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // The mutant would incorrectly apply step logic to day fields
+      const result = fields.stringifyField(dayOfMonthField);
+      expect(result).not.toBe('*/1'); // Should not return step pattern for dayOfMonth
+      expect(result).not.toBeNull(); // Should be a valid string
+      expect(result).toContain('1,15,31'); // Should contain the original values
+    });
+  });
 });

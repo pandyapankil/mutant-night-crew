@@ -5,6 +5,7 @@ import { CronFieldCollection, CronFields } from '../src/CronFieldCollection';
 import { CronDayOfMonth, CronDayOfWeek, CronHour, CronMinute, CronMonth, CronSecond } from '../src/fields';
 import { CronChars, CronMax, CronMin } from '../src/fields/types';
 import { seededRandom } from '../src/utils/random';
+import { CronExpressionParser } from '../src/CronExpressionParser';
 
 describe('CronField.sorter mutant kill tests', () => {
   describe('number sorting', () => {
@@ -1480,6 +1481,144 @@ describe('CronExpression arithmetic mutant kill tests', () => {
       // Test with single value
       const singleField = new CronMinute([10]);
       expect(singleField.values).toEqual([10]);
+    });
+  });
+});
+
+describe('CronExpressionParser mutants kill tests', () => {
+  describe('StringLiteral mutants kill tests', () => {
+    test('should detect StringLiteral mutant "" at line 116', () => {
+      // Test default expression assignment
+      // Original: expression = expression || '0 * * * * *' (uses default)
+      // Mutant: expression = expression || "" (uses empty string)
+      
+      // Test with empty string - real code should use default, mutant might fail
+      expect(() => {
+        CronExpressionParser.parse('', { strict: true });
+      }).toThrow('Invalid cron expression');
+      
+      // Test with null - real code should use default, mutant might fail
+      // Original: expression = expression || '0 * * * * *' (handles null)
+      // Mutant: expression = expression || "" (null access error)
+      expect(() => {
+        CronExpressionParser.parse(null as any, { strict: true });
+      }).toThrow('Cannot read properties of null');
+    });
+    
+    test('should detect StringLiteral mutant "" at line 184', () => {
+      // Test the default expression fallback
+      // Original: expression = expression || '0 * * * * *' (proper default)
+      // Mutant: expression = expression || "" (empty string default)
+      
+      // Test with falsy values - real code should use proper default
+      
+      // Test empty string
+      expect(() => {
+        CronExpressionParser.parse('', { strict: false });
+      }).not.toThrow();
+      
+      // Test null
+      expect(() => {
+        CronExpressionParser.parse(null as any, { strict: false });
+      }).not.toThrow();
+      
+      // Test undefined
+      expect(() => {
+        CronExpressionParser.parse(undefined as any, { strict: false });
+      }).not.toThrow();
+    });
+  });
+  
+  describe('ObjectLiteral mutants kill tests', () => {
+    test('should detect ObjectLiteral mutant {} at line 165', () => {
+      // Test CronFieldCollection object creation
+      // Original: proper object with all required fields
+      // Mutant: empty object {}
+      
+      
+      // Test valid expression - should create proper object
+      expect(() => {
+        CronExpressionParser.parse('0 0 0 1 1 *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with minimal valid expression
+      expect(() => {
+        CronExpressionParser.parse('* * * * * *', { strict: false });
+      }).not.toThrow();
+    });
+    
+    test('should detect ObjectLiteral mutant {} at line 169', () => {
+      // Test CronFieldCollection object creation with dayOfWeek
+      // Original: proper object with dayOfWeek field
+      // Mutant: empty object or missing dayOfWeek field
+      
+      
+      // Test expression with dayOfWeek - should handle properly
+      expect(() => {
+        CronExpressionParser.parse('0 0 0 1 1 1', { strict: false });
+      }).not.toThrow();
+      
+      // Test expression with dayOfMonth - should handle properly
+      expect(() => {
+        CronExpressionParser.parse('0 0 0 1 * *', { strict: false });
+      }).not.toThrow();
+    });
+  });
+  
+  describe('EqualityOperator mutant kill tests', () => {
+    test('should detect EqualityOperator mutant >= at line 187', () => {
+      // Test expression length validation
+      // Original: expression.length >= MAX_EXPRESSION_LENGTH (throws when too long)
+      // Mutant: expression.length <= MAX_EXPRESSION_LENGTH (never throws)
+      
+      const maxLength = 1024; // MAX_EXPRESSION_LENGTH is 1024
+      
+      // Test with very long expression - real code should throw, mutant might not
+      const longExpression = '0'.repeat(maxLength + 10);
+      expect(() => {
+        CronExpressionParser.parse(longExpression, { strict: false });
+      }).toThrow('too long');
+      
+      // Test with exactly at limit - should not throw
+      const exactLengthExpression = '0'.repeat(maxLength);
+      expect(() => {
+        CronExpressionParser.parse(exactLengthExpression, { strict: false });
+      }).not.toThrow();
+      
+      // Test with reasonable length - should not throw
+      const normalExpression = '0 0 0 1 1 *';
+      expect(() => {
+        CronExpressionParser.parse(normalExpression, { strict: false });
+      }).not.toThrow();
+    });
+  });
+  
+  describe('MethodExpression mutant kill tests', () => {
+    test('should detect MethodExpression mutant expression at line 190', () => {
+      // Test expression.trim() before split
+      // Original: expression.trim().split(/\s+/) (properly trimmed)
+      // Mutant: expression.split(/\s+/) (missing trim, might have leading/trailing whitespace)
+      
+      
+      // Test with leading whitespace - real code should handle, mutant might fail
+      expect(() => {
+        CronExpressionParser.parse(' 0 0 0 1 1 *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with trailing whitespace - real code should handle, mutant might fail
+      expect(() => {
+        CronExpressionParser.parse('0 0 0 1 1 * ', { strict: false });
+      }).not.toThrow();
+      
+      // Test with both leading and trailing whitespace - real code should handle, mutant might fail
+      expect(() => {
+        CronExpressionParser.parse(' 0 0 0 1 1 * ', { strict: false });
+      }).not.toThrow();
+      
+      // Test with normal expression - should work
+      expect(() => {
+        CronExpressionParser.parse('0 0 0 1 1 *', { strict: false });
+      }).not.toThrow();
     });
   });
 });

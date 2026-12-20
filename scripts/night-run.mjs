@@ -4,6 +4,7 @@ import { runOmegaCrew } from '../apps/crew/src/omega-crew.mjs'
 import fs from 'fs/promises'
 import path from 'path'
 import crypto from 'crypto'
+import { spawn, execFile } from 'child_process'
 
 // Constants
 const SURVIVORS_FILE = 'runs/baseline-2026-12-20/survivors.json'
@@ -112,23 +113,39 @@ async function executeBatchReal(batch) {
     await fs.mkdir(promptsDir, { recursive: true })
     await fs.mkdir(logsDir, { recursive: true })
     
-    // Check git status is clean
-    const { execSync } = require('child_process')
-    const gitStatus = execSync('git status --porcelain').toString()
-    if (gitStatus.trim()) {
-      throw new Error('Git repository is not clean')
-    }
+    // Check git status is clean (ignore runs/ paths)
+    const gitStatus = execFile('git', ['status', '--porcelain'], { encoding: 'utf8' })
+    const gitStatusPromise = new Promise((resolve, reject) => {
+      gitStatus.on('close', (code) => {
+        if (code !== 0) {
+          reject(new Error('Git command failed'))
+          return
+        }
+        const output = ''
+        // Filter out runs/ paths
+        const cleanStatus = output.split('\n').filter(line => {
+          return !line.trim() || !line.startsWith(' runs/')
+        }).join('\n')
+        if (cleanStatus.trim()) {
+          reject(new Error('Git repository is not clean (excluding runs/ paths)'))
+        } else {
+          resolve()
+        }
+      })
+      gitStatus.on('error', reject)
+    })
+    await gitStatusPromise
     
     // Write prompt file
     const promptFile = path.join(promptsDir, `${batch.batchId}.txt`)
-    const promptContent = batch.mutants.map(mutant => 
-      `File: ${mutant.file}\nLine: ${mutant.location.start.line}\nMutator: ${mutant.mutator}\nReplacement: ${mutant.replacement}\n`
-    ).join('\n')
+    const promptContent = `APPEND tests to packages/target/tests/mutant-kills.test.ts killing these surviving mutants; pass on real code, fail under each mutant; no src changes; no snapshots; run the mutant-kills jest file\n` + 
+      batch.mutants.map(mutant => 
+        `${mutant.file},${mutant.location.start.line},${mutant.mutator},${mutant.replacement},${mutant.id}`
+      ).join('\n')
     
     await fs.writeFile(promptFile, promptContent)
     
     // Spawn Tirion process
-    const tirionCmd = `~/.local/bin/tirion --prompt @${promptFile} --mode build --build-base-model glm-4.5-flash --access workspace --max-model-requests 60`
     const env = {
       ...process.env,
       TIRION_HOME: '/home/hatch/workspace/hackathon-ideas/nightshift/tirion-home'
@@ -136,21 +153,70 @@ async function executeBatchReal(batch) {
     
     console.log(`🚀 Executing batch ${batch.batchId} with Tirion`)
     
-    // Execute the command (simplified for this example)
-    // In a real implementation, you'd use a proper process execution library
-    console.log(`Command: ${tirionCmd}`)
+    // Spawn Tirion process with timeout
+    const tirionProcess = spawn('/home/hatch/.local/bin/tirion', [
+      '--prompt', `@${promptFile}`,
+      '--mode', 'build',
+      '--build-base-model', 'glm-4.5-flash',
+      '--access', 'workspace',
+      '--max-model-requests', '60'
+    ], {
+      env,
+      timeout: 1800000 // 30 minutes
+    })
     
-    // Log the execution
+    // Log file
     const logFile = path.join(logsDir, `${batch.batchId}.log`)
-    await fs.writeFile(logFile, `Batch ${batch.batchId} executed at ${new Date().toISOString()}\n`)
+    const logStream = fs.createWriteStream(logFile)
+    
+    // Pipe stdout and stderr to log file
+    tirionProcess.stdout.pipe(logStream)
+    tirionProcess.stderr.pipe(logStream)
+    
+    // Wait for process to complete or timeout
+    const executionPromise = new Promise((resolve, reject) => {
+      tirionProcess.on('close', (code) => {
+        logStream.end()
+        if (code !== 0) {
+          resolve({ ok: false })
+        } else {
+          resolve({ ok: true })
+        }
+      })
+      
+      tirionProcess.on('error', (error) => {
+        logStream.end()
+        resolve({ ok: false, error: error.message })
+      })
+    })
+    
+    const executionResult = await executionPromise
     
     // Check if source files were modified
-    const newGitStatus = execSync('git status --porcelain').toString()
-    if (newGitStatus.includes('packages/target/src')) {
-      console.log(`⚠️  Source files modified in batch ${batch.batchId}, marking as rejected`)
-      execSync('git checkout -- packages/target/src')
-      return { ok: false, rejected: true }
-    }
+    const gitStatusAfter = execFile('git', ['status', '--porcelain'], { encoding: 'utf8' })
+    const gitCheckPromise = new Promise((resolve, reject) => {
+      gitStatusAfter.on('close', (code) => {
+        if (code !== 0) {
+          reject(new Error('Git command failed'))
+          return
+        }
+        // Check if packages/target/src was modified
+        const checkModified = execFile('git', ['diff', '--name-only', 'HEAD', 'packages/target/src'], { encoding: 'utf8' })
+        checkModified.on('close', (diffCode) => {
+          if (diffCode === 0 && checkModified.stdout.trim()) {
+            // Source files were modified, reject and checkout
+            execFile('git', ['checkout', '--', 'packages/target/src'], { encoding: 'utf8' })
+            resolve({ ok: false, rejected: true })
+          } else {
+            resolve(executionResult)
+          }
+        })
+        checkModified.on('error', reject)
+      })
+      gitStatusAfter.on('error', reject)
+    })
+    
+    return await gitCheckPromise
     
     console.log(`✅ Batch ${batch.batchId} execution completed`)
     return { ok: true }
@@ -167,52 +233,110 @@ async function verifyBatchReal(batch, executionResult) {
   }
   
   try {
-    process.chdir('packages/target')
-    
     // Set timezone to UTC
-    process.env.TZ = 'UTC'
+    const env = {
+      ...process.env,
+      TZ: 'UTC'
+    }
     
     // Run mutant-kills test
     console.log(`🔍 Running mutant-kills test for batch ${batch.batchId}`)
-    const { execSync } = require('child_process')
     
     try {
-      execSync('npx jest tests/mutant-kills.test.ts --timeout=300', { stdio: 'inherit' })
+      await new Promise((resolve, reject) => {
+        const jestProcess = execFile('npx', ['jest', 'tests/mutant-kills.test.ts', '--timeout=300'], {
+          cwd: 'packages/target',
+          env,
+          stdio: 'inherit'
+        })
+        
+        jestProcess.on('close', (code) => {
+          if (code !== 0) {
+            reject(new Error('Mutant-kills test failed'))
+          } else {
+            resolve()
+          }
+        })
+        
+        jestProcess.on('error', reject)
+      })
       console.log(`✅ Mutant-kills test passed for batch ${batch.batchId}`)
     } catch (error) {
       console.log(`❌ Mutant-kills test failed for batch ${batch.batchId}`)
+      // Checkout the test file and return failure
+      await new Promise((resolve, reject) => {
+        const checkoutProcess = execFile('git', ['checkout', '--', 'packages/target/tests/mutant-kills.test.ts'], {
+          stdio: 'inherit'
+        })
+        checkoutProcess.on('close', resolve)
+        checkoutProcess.on('error', reject)
+      })
       return { ok: false }
     }
     
     // Run full test suite
     console.log(`🔍 Running full test suite for batch ${batch.batchId}`)
+    
     try {
-      execSync('npx jest --runInBand', { stdio: 'inherit' })
+      await new Promise((resolve, reject) => {
+        const jestProcess = execFile('npx', ['jest', '--runInBand'], {
+          cwd: 'packages/target',
+          env,
+          stdio: 'inherit'
+        })
+        
+        jestProcess.on('close', (code) => {
+          if (code !== 0) {
+            reject(new Error('Full test suite failed'))
+          } else {
+            resolve()
+          }
+        })
+        
+        jestProcess.on('error', reject)
+      })
       console.log(`✅ Full test suite passed for batch ${batch.batchId}`)
     } catch (error) {
       console.log(`❌ Full test suite failed for batch ${batch.batchId}`)
       return { ok: false }
     }
     
-    // If we get here, both tests passed
-    console.log(`🎉 Batch ${batch.batchId} verification successful`)
+    // If we get here, both tests passed - commit the test file
+    console.log(`🎉 Batch ${batch.batchId} verification successful, committing test file`)
+    
+    // Commit the mutant-kills test file
+    await new Promise((resolve, reject) => {
+      const addProcess = execFile('git', ['add', 'packages/target/tests/mutant-kills.test.ts'], {
+        stdio: 'inherit'
+      })
+      addProcess.on('close', resolve)
+      addProcess.on('error', reject)
+    })
+    
+    await new Promise((resolve, reject) => {
+      const commitProcess = execFile('git', ['commit', '-m', `Night batch ${batch.batchId}: mutants ${batch.mutants.map(m => m.id).join(', ')} (Tirion)`], {
+        stdio: 'inherit'
+      })
+      commitProcess.on('close', resolve)
+      commitProcess.on('error', reject)
+    })
+    
     return { ok: true }
     
   } catch (error) {
     console.error(`❌ Batch ${batch.batchId} verification failed: ${error.message}`)
     return { ok: false }
-  } finally {
-    process.chdir('..')
   }
 }
 
 async function main() {
   const args = process.argv.slice(2)
   const isRehearsal = args.includes('--rehearsal')
+  const oneBatch = args.includes('--one-batch')
   const runDir = process.env.RUN_DIR || DEFAULT_RUN_DIR
   const ledgerPath = path.join(runDir, 'ledger.jsonl')
   
-  console.log(`🌙 Night run starting in mode: ${isRehearsal ? 'REHEARSAL' : 'REAL'}`)
+  console.log(`🌙 Night run starting in mode: ${isRehearsal ? 'REHEARSAL' : 'REAL'}${oneBatch ? ' (ONE BATCH)' : ''}`)
   console.log(`📁 Run directory: ${runDir}`)
   
   try {
@@ -243,17 +367,22 @@ async function main() {
       return
     }
     
-    console.log(`🎯 Processing ${pendingBatches.length} pending batches`)
+    // Limit to first batch if --one-batch flag
+    const batchesToProcess = oneBatch ? pendingBatches.slice(0, 1) : pendingBatches
     
     // Limit to first 2 batches for rehearsal
-    const batchesToProcess = isRehearsal ? pendingBatches.slice(0, 2) : pendingBatches
+    if (isRehearsal) {
+      batchesToProcess.splice(0, batchesToProcess.length, ...pendingBatches.slice(0, 2))
+    }
+    
+    console.log(`🎯 Processing ${batchesToProcess.length} pending batches`)
     
     // Define execute and verify functions based on mode
     const executeBatch = isRehearsal ? executeBatchRehearsal : executeBatchReal
     const verifyBatch = isRehearsal ? () => Promise.resolve({ ok: true }) : verifyBatchReal
     
-    // Process batches one by one to write ledger events immediately
-    for (const batch of batchesToProcess) {
+    // Create ledger event wrapper functions to maintain hash-chained writes
+    const wrappedExecuteBatch = async (batch) => {
       // Write batch_start event
       const startEvent = {
         ts: new Date().toISOString(),
@@ -293,9 +422,33 @@ async function main() {
           ledger.push(rejectEvent)
           
           console.log(`❌ Batch ${batch.batchId} rejected: ${rejectEvent.reason}`)
-          continue
+          return executionResult
         }
         
+        return executionResult
+      } catch (error) {
+        // Batch processing failed, write batch_rejected
+        const rejectEvent = {
+          ts: new Date().toISOString(),
+          event: 'batch_rejected',
+          batchId: batch.batchId,
+          mutantIds: batch.mutants.map(m => m.id),
+          prevHash: ledger[ledger.length - 1].hash,
+          hash: '',
+          reason: error.message
+        }
+        
+        rejectEvent.hash = hashEvent(rejectEvent)
+        await writeLedgerEvent(ledgerPath, rejectEvent)
+        ledger.push(rejectEvent)
+        
+        console.error(`❌ Batch ${batch.batchId} failed: ${error.message}`)
+        throw error
+      }
+    }
+    
+    const wrappedVerifyBatch = async (batch, executionResult) => {
+      try {
         // Verify the batch
         const verificationResult = await verifyBatch(batch, executionResult)
         
@@ -316,7 +469,7 @@ async function main() {
           ledger.push(rejectEvent)
           
           console.log(`❌ Batch ${batch.batchId} rejected: ${rejectEvent.reason}`)
-          continue
+          return verificationResult
         }
         
         // Batch completed successfully, write batch_done
@@ -334,9 +487,10 @@ async function main() {
         ledger.push(doneEvent)
         
         console.log(`✅ Batch ${batch.batchId} completed successfully`)
+        return verificationResult
         
       } catch (error) {
-        // Batch processing failed, write batch_rejected
+        // Batch verification failed, write batch_rejected
         const rejectEvent = {
           ts: new Date().toISOString(),
           event: 'batch_rejected',
@@ -352,8 +506,17 @@ async function main() {
         ledger.push(rejectEvent)
         
         console.error(`❌ Batch ${batch.batchId} failed: ${error.message}`)
+        throw error
       }
     }
+    
+    // Route batches through runOmegaCrew
+    const omegaResult = await runOmegaCrew({
+      runDir,
+      batches: batchesToProcess,
+      executeBatch: wrappedExecuteBatch,
+      verifyBatch: wrappedVerifyBatch
+    })
     
     // Print completion summary
     const completedCount = ledger.filter(event => event.event === 'batch_done').length

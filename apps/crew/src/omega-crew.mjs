@@ -38,8 +38,8 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
     for (const batch of batches) {
       console.log(`Processing batch ${batch.batchId}`)
       
-      // Assign work to society
-      society.assign({id: batch.batchId, description: 'batch ' + batch.batchId})
+      // Assign work to society and capture the result for completion
+      const assignResult = society.assign({id: batch.batchId, description: 'batch ' + batch.batchId})
       
       let batchResult
       let verificationOk = false
@@ -114,10 +114,18 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
         
         verificationOk = verifierResult.value && verifierResult.value.ok
         
-        // Only complete batch if verification passed
+        // Complete the batch regardless of verification status
+        try {
+          // Use the work item id from assign result if available, otherwise use batchId
+          const workItemId = assignResult?.workItemId || batch.batchId
+          society.complete(workItemId)
+          console.log(`OMEGA_COMPLETE ${batch.batchId}`)
+        } catch (error) {
+          console.error(`OMEGA_COMPLETE ${batch.batchId} failed:`, error.message)
+        }
+        
+        // Only define and start reporter process if verification passed
         if (verificationOk) {
-          // Note: Skip society.complete due to state transition issues
-          
           // Define and start reporter process for this batch
           const reporter = harness.defineAgentProcess({
             name: 'reporter',

@@ -6,6 +6,7 @@ import { createWriteStream } from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import { spawn, execFile } from 'child_process'
+import {promisify} from 'util'; const execFileAsync=promisify(execFile);
 
 // Constants
 const SURVIVORS_FILE = 'runs/baseline-2026-12-20/survivors.json'
@@ -194,33 +195,10 @@ async function executeBatchReal(batch) {
     const executionResult = await executionPromise
     
     // Check if source files were modified
-    const gitStatusAfter = execFile('git', ['status', '--porcelain'], { encoding: 'utf8' })
-    const gitCheckPromise = new Promise((resolve, reject) => {
-      gitStatusAfter.on('close', (code) => {
-        if (code !== 0) {
-          reject(new Error('Git command failed'))
-          return
-        }
-        // Check if packages/target/src was modified
-        const checkModified = execFile('git', ['diff', '--name-only', 'HEAD', 'packages/target/src'], { encoding: 'utf8' })
-        checkModified.on('close', (diffCode) => {
-          if (diffCode === 0 && checkModified.stdout.trim()) {
-            // Source files were modified, reject and checkout
-            execFile('git', ['checkout', '--', 'packages/target/src'], { encoding: 'utf8' })
-            resolve({ ok: false, rejected: true })
-          } else {
-            resolve(executionResult)
-          }
-        })
-        checkModified.on('error', reject)
-      })
-      gitStatusAfter.on('error', reject)
-    })
-    
-    return await gitCheckPromise
-    
-    console.log(`✅ Batch ${batch.batchId} execution completed`)
-    return { ok: true }
+    const {stdout:diffOut}=await execFileAsync('git',['diff','--name-only','HEAD','packages/target/src']);
+    if(diffOut.trim()){await execFileAsync('git',['checkout','--','packages/target/src']);return{ok:false,rejected:true};}
+    return executionResult;
+
     
   } catch (error) {
     console.error(`❌ Batch ${batch.batchId} execution failed: ${error.message}`)
@@ -299,6 +277,14 @@ async function verifyBatchReal(batch, executionResult) {
       console.log(`✅ Full test suite passed for batch ${batch.batchId}`)
     } catch (error) {
       console.log(`❌ Full test suite failed for batch ${batch.batchId}`)
+      // Checkout the test file before returning failure
+      await new Promise((resolve, reject) => {
+        const checkoutProcess = execFile('git', ['checkout', '--', 'packages/target/tests/mutant-kills.test.ts'], {
+          stdio: 'inherit'
+        })
+        checkoutProcess.on('close', resolve)
+        checkoutProcess.on('error', reject)
+      })
       return { ok: false }
     }
     

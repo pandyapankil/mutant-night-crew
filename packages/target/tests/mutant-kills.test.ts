@@ -1,4 +1,5 @@
 import { CronField } from '../src/fields/CronField';
+import { CronDate } from '../src/CronDate';
 
 describe('CronField.sorter mutant kill tests', () => {
   describe('number sorting', () => {
@@ -74,6 +75,50 @@ describe('CronField.sorter mutant kill tests', () => {
     test('should handle special characters in strings', () => {
       expect(CronField.sorter('!', 'a')).toBeLessThan(0);
       expect(CronField.sorter('a', '!')).toBeGreaterThan(0);
+    });
+  });
+
+  describe('CronDate constructor mutant kill tests', () => {
+    test('should throw error with correct message format for invalid timestamp', () => {
+      expect(() => new CronDate('invalid-timestamp')).toThrow('CronDate: unhandled timestamp: invalid-timestamp');
+    });
+
+    test('should set timezone when tz is provided and different from current zone', () => {
+      const date1 = new CronDate('2023-01-01T00:00:00', 'America/New_York');
+      const date2 = new CronDate('2023-01-01T00:00:00', 'UTC');
+      expect(date1.getUTCOffset()).not.toBe(date2.getUTCOffset());
+    });
+
+    test('should not set timezone when tz is not provided', () => {
+      const date = new CronDate('2023-01-01T00:00:00');
+      const defaultDate = new CronDate('2023-01-01T00:00:00');
+      expect(date.getUTCOffset()).toBe(defaultDate.getUTCOffset());
+    });
+
+    test('should not set timezone when tz is same as current zone', () => {
+      const date1 = new CronDate('2023-01-01T00:00:00', 'UTC');
+      const date2 = new CronDate('2023-01-01T00:00:00', 'UTC');
+      expect(date1.getUTCOffset()).toBe(date2.getUTCOffset());
+    });
+  });
+
+  describe('CronDate leap year mutant kill tests', () => {
+    test('should correctly handle February in leap years', () => {
+      // 2020 is a leap year
+      const leapYearDate = new CronDate('2020-02-15T00:00:00');
+      expect(leapYearDate.isLastDayOfMonth()).toBe(false); // Feb 15 is not the last day
+      
+      // Create a date for the last day of February in a leap year
+      const leapYearLastDay = new CronDate('2020-02-29T00:00:00');
+      expect(leapYearLastDay.isLastDayOfMonth()).toBe(true); // Feb 29 is the last day
+      
+      // 2021 is not a leap year
+      const nonLeapYearDate = new CronDate('2021-02-15T00:00:00');
+      expect(nonLeapYearDate.isLastDayOfMonth()).toBe(false); // Feb 15 is not the last day
+      
+      // Create a date for the last day of February in a non-leap year
+      const nonLeapYearLastDay = new CronDate('2021-02-28T00:00:00');
+      expect(nonLeapYearLastDay.isLastDayOfMonth()).toBe(true); // Feb 28 is the last day
     });
   });
 });

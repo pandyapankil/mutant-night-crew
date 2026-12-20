@@ -946,4 +946,25 @@ describe('CronDayOfWeek mutant kill tests', () => {
       expect(CronDayOfWeek.validChars.test('H(1-5),L')).toBe(true);
     });
   });
+
+  describe('CronMonth mutant kill tests', () => {
+    // Test for mutant at line 38: this.validate();
+    // This mutant would remove or change the semicolon, causing a syntax error
+    test('should create valid CronMonth instance with valid values', () => {
+      // Real code: should create CronMonth with valid values (1-12)
+      expect(() => new CronMonth([1, 2, 3])).not.toThrow();
+      
+      // Real code: should create CronMonth with single valid value
+      expect(() => new CronMonth([6])).not.toThrow();
+      
+      // Real code: should create CronMonth with range of valid values
+      expect(() => new CronMonth([1, 6, 12])).not.toThrow();
+    });
+    
+    test('should throw error for invalid month values', () => {
+      // Real code: should throw for duplicate values
+      // Using type assertion to bypass TypeScript's type checking for invalid values
+      expect(() => new CronMonth([1, 1, 2] as any)).toThrow();
+    });
+  });
 });

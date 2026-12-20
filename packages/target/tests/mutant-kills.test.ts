@@ -367,4 +367,32 @@ describe('CronField.sorter mutant kill tests', () => {
       expect(date.getTime()).toBe(originalTime + 3600000);
     });
   });
+
+  // Test for mutant at line 653: ConditionalExpression -> true
+  test('should not apply DST start logic for Subtract operations or when offset does not increase', () => {
+    // Create a date in a timezone with DST to test the mutant behavior
+    const date = new CronDate('2023-06-15T12:00:00', 'America/New_York');
+    const originalTime = date.getTime();
+    const originalOffset = date.getUTCOffset();
+    
+    // Test 1: Subtract operation should NOT trigger DST logic
+    // In real code: no DST logic for Subtract operations
+    // In mutant code: DST logic incorrectly applied (condition always true)
+    date.subtractHour();
+    
+    // The key difference: mutant incorrectly applies DST logic to Subtract operations
+    // This test should pass on real code but fail on mutant
+    expect(date.getUTCOffset()).toBe(originalOffset);
+    
+    // Test 2: Add operation in UTC (no DST change) should NOT trigger DST logic
+    const date2 = new CronDate('2023-06-15T12:00:00', 'UTC');
+    const originalTime2 = date2.getTime();
+    const originalOffset2 = date2.getUTCOffset();
+    
+    date2.addHour();
+    
+    // In real code: no DST logic when offset doesn't increase
+    // In mutant code: DST logic incorrectly applied (condition always true)
+    expect(date2.getUTCOffset()).toBe(originalOffset2);
+  });
 });

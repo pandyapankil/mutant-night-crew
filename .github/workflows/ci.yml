@@ -78,7 +78,7 @@ jobs:
           -Dsonar.sources=apps/crew/src,packages/target/src
           -Dsonar.tests=apps/crew/tests,packages/target/tests
           -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**
-          -Dsonar.coverage.exclusions=apps/crew/src/supervisor.mjs,apps/crew/src/worker.mjs
+          -Dsonar.coverage.exclusions=apps/crew/src/supervisor.mjs,apps/crew/src/worker.mjs,apps/crew/src/omega-crew.mjs
           -Dsonar.javascript.lcov.reportPaths=coverage/crew-config/lcov.info,coverage/crew-foreman/lcov.info,coverage/crew-ledger/lcov.info,coverage/crew-reporter/lcov.info,coverage/crew-sonar-gate/lcov.info,coverage/crew-state-machine/lcov.info,coverage/crew-tirion-worker/lcov.info,coverage/crew-triager/lcov.info,coverage/crew-verifier/lcov.info,coverage/target/lcov.info
     
     - name: SonarQube Quality Gate

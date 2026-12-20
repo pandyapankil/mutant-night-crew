@@ -672,4 +672,142 @@ describe('CronField.sorter mutant kill tests', () => {
       expect(cronExpr.includesDate(date)).toBe(false);
     });
   });
+
+  describe('CronExpression mutant kill tests for line 475 mutant', () => {
+    // Test for mutant at line 475: CallExpression (return true; removed)
+    test('should return true when hour matches exactly', () => {
+      const date = new CronDate('2023-06-15T12:00:00', 'America/New_York');
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return true because hour matches
+      // Mutant: would continue execution and return false
+      expect(cronExpr.includesDate(date)).toBe(true);
+    });
+  });
+
+  describe('CronExpression mutant kill tests for line 487 mutants', () => {
+    // Test for mutants at line 487: ArithmeticOperator changes
+    test('should correctly calculate steps for forward direction', () => {
+      const date = new CronDate('2023-06-15T10:00:00', 'America/New_York'); // DST start day
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // Target hour is 14
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false after correct hour stepping
+      // Mutant: would calculate wrong steps and behave incorrectly
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+
+    test('should correctly calculate steps for backward direction', () => {
+      const date = new CronDate('2023-06-15T14:00:00', 'America/New_York'); // DST start day
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([10]), // Target hour is 10
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false after correct hour stepping
+      // Mutant: would calculate wrong steps and behave incorrectly
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+  });
+
+  describe('CronExpression mutant kill tests for line 488 mutants', () => {
+    // Test for mutants at line 488: EqualityOperator and UpdateOperator changes
+    test('should loop correct number of times in forward direction', () => {
+      const date = new CronDate('2023-06-15T10:00:00', 'America/New_York'); // DST start day
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // Target hour is 14 (4 steps away)
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false after correct 4 steps
+      // Mutant: would loop wrong number of times due to <= or i--
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+
+    test('should loop correct number of times in backward direction', () => {
+      const date = new CronDate('2023-06-15T14:00:00', 'America/New_York'); // DST start day
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([10]), // Target hour is 10 (4 steps away)
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false after correct 4 steps
+      // Mutant: would loop wrong number of times due to <= or i--
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+  });
+
+  describe('CronExpression mutant kill tests for line 492 mutant', () => {
+    // Test for mutant at line 492: ConditionalExpression changed to false
+    test('should handle overshoot protection in forward direction', () => {
+      const date = new CronDate('2023-06-15T10:00:00', 'America/New_York'); // DST start day
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // Target hour is 14
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false with proper overshoot protection
+      // Mutant: would break overshoot protection and behave incorrectly
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+
+    test('should handle overshoot protection in backward direction', () => {
+      const date = new CronDate('2023-06-15T14:00:00', 'America/New_York'); // DST start day
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([10]), // Target hour is 10
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([4]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false with proper overshoot protection
+      // Mutant: would break overshoot protection and behave incorrectly
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+  });
 });

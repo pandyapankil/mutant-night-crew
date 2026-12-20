@@ -1079,4 +1079,84 @@ describe('CronDayOfWeek mutant kill tests', () => {
       expect(CronDayOfMonth.max).toBe(31);
     });
   });
+
+  // Test for line 39: StringLiteral mutation in options processing
+  test('should detect options mutation at line 39', () => {
+    // Create a field with specific options that would fail if mutated
+    const field = new CronMinute([1, 2, 3], { rawValue: '1,2,3', wildcard: false });
+    
+    // The real code should set rawValue correctly
+    expect(field.values).toEqual([1, 2, 3]);
+    expect(field.isWildcard).toBe(false);
+    
+    // If the mutant at line 39 changes the options processing,
+    // these assertions would fail
+  });
+
+  // Test for line 184: UnaryOperator +1 mutation in sorter method
+  test('should detect sorter mutation at line 184', () => {
+    // Test that sorter correctly sorts numbers in ascending order
+    expect(CronField.sorter(5, 3)).toBe(2);  // 5 - 3 = 2
+    expect(CronField.sorter(1, 4)).toBe(-3); // 1 - 4 = -3
+    expect(CronField.sorter(0, 0)).toBe(0);  // 0 - 0 = 0
+    
+    // If the mutant changes subtraction to addition:
+    // 5 + 3 = 8 (should be 2) - this test would fail
+    // 1 + 4 = 5 (should be -3) - this test would fail
+    // 0 + 0 = 0 (should be 0) - this test would pass
+    
+    // Test with negative numbers
+    expect(CronField.sorter(-5, -3)).toBe(-2);  // -5 - (-3) = -2
+    expect(CronField.sorter(-1, 4)).toBe(-5);  // -1 - 4 = -5
+    
+    // If the mutant changes subtraction to addition:
+    // -5 + (-3) = -8 (should be -2) - this test would fail
+    // -1 + 4 = 3 (should be -5) - this test would fail
+  });
+
+  // Test for line 95: ObjectLiteral {} mutation in constructor
+  test('should detect constructor options mutation at line 95', () => {
+    // Create a field with default options
+    const field1 = new CronMinute([1, 2, 3]);
+    expect(field1.values).toEqual([1, 2, 3]);
+    
+    // Create a field with custom options
+    const field2 = new CronMinute([1, 2, 3], { rawValue: '1,2,3' });
+    expect(field2.values).toEqual([1, 2, 3]);
+    
+    // If the mutant at line 95 changes the options processing,
+    // these assertions might fail
+  });
+
+  // Test for line 106: StringLiteral "Stryker was here!" mutation affecting hasLastChar
+  test('should detect hasLastChar mutation at line 106', () => {
+    // Test with 'L' in values - use CronDayOfMonth which supports 'L'
+    const field1 = new CronDayOfMonth(['L', 1, 2]);
+    expect(field1.hasLastChar).toBe(true);
+    
+    // Test with 'L' in rawValue
+    const field2 = new CronDayOfMonth([1, 2, 3], { rawValue: 'L,1,2' });
+    expect(field2.hasLastChar).toBe(true);
+    
+    // Test without 'L'
+    const field3 = new CronDayOfMonth([1, 2, 3]);
+    expect(field3.hasLastChar).toBe(false);
+    
+    // If the mutant at line 106 changes the logic to always include 'L',
+    // the field3 assertion would fail
+  });
+
+  // Test for line 111: StringLiteral "Stryker was here!" mutation affecting hasQuestionMarkChar
+  test('should detect hasQuestionMarkChar mutation at line 111', () => {
+    // Test with '?' in rawValue
+    const field1 = new CronMinute([1, 2, 3], { rawValue: '?,1,2' });
+    expect(field1.hasQuestionMarkChar).toBe(true);
+    
+    // Test with '?' in values (if supported by the field type)
+    const field2 = new CronMinute([1, 2, 3]);
+    expect(field2.hasQuestionMarkChar).toBe(false);
+    
+    // If the mutant at line 111 changes the logic to always include '?',
+    // the field2 assertion would fail
+  });
 });

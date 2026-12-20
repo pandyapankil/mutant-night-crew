@@ -286,4 +286,85 @@ describe('CronField.sorter mutant kill tests', () => {
       expect(date.getTime()).not.toBe(originalTime);
     });
   });
+
+  describe('CronDate mutant kill tests for line 635 and 652 mutants', () => {
+    // Test for mutant at line 635: EqualityOperator this.getHours() > 0 -> this.getHours() >= 0
+    test('should not apply DST start logic when hour is exactly 0', () => {
+      // Create a date at hour 0 (midnight)
+      const date = new CronDate('2023-01-01T00:00:00');
+      const originalTime = date.getTime();
+      
+      // Add an hour - this should NOT trigger the DST start logic because hour is 0
+      // The mutant would incorrectly trigger DST logic when hour === 0
+      date.addHour();
+      
+      // The time should advance normally without DST handling
+      expect(date.getTime()).toBe(originalTime + 3600000); // Should be exactly 1 hour later
+    });
+
+    // Test for mutant at line 652: LogicalOperator && -> || in condition
+    test('should not apply DST logic for Subtract operations', () => {
+      // Create a date in UTC to avoid DST complications
+      const date = new CronDate('2023-06-15T12:00:00', 'UTC');
+      const originalOffset = date.getUTCOffset();
+      
+      // Subtract an hour - this should NOT trigger DST logic for Subtract operations
+      // The mutant (&& -> ||) would incorrectly trigger DST logic for Subtract operations
+      date.subtractHour();
+      
+      // The offset should remain the same (no DST changes in UTC)
+      // This is the key test - DST logic should NOT affect Subtract operations
+      expect(date.getUTCOffset()).toBe(originalOffset);
+      // Verify the time changed normally (not due to DST handling)
+      expect(date.getHours()).toBe(11);
+    });
+
+    // Test for mutant at line 652: LogicalOperator && -> || in condition
+    test('should not apply DST logic when offset does not increase during Add operations', () => {
+      // Create a date in UTC (no DST changes)
+      const date = new CronDate('2023-06-15T12:00:00', 'UTC');
+      const originalOffset = date.getUTCOffset();
+      const originalTime = date.getTime();
+      
+      // Add an hour - this should NOT trigger DST logic because offset doesn't increase
+      // The mutant (&& -> ||) would incorrectly trigger DST logic
+      date.addHour();
+      
+      // The offset should remain the same
+      expect(date.getUTCOffset()).toBe(originalOffset);
+      // The time should advance normally
+      expect(date.getTime()).toBe(originalTime + 3600000);
+    });
+
+    // Test for mutant at line 652: ConditionalExpression -> true
+    test('should not apply DST logic when condition is mutated to true but original should be false', () => {
+      // Create a date that should NOT trigger DST logic
+      const date = new CronDate('2023-01-15T12:00:00'); // No DST in January
+      const originalTime = date.getTime();
+      
+      // Add an hour - this should NOT trigger DST logic
+      // The mutant (condition -> true) would incorrectly apply DST logic
+      date.addHour();
+      
+      // The time should advance normally without DST handling
+      expect(date.getTime()).toBe(originalTime + 3600000);
+    });
+
+    // Test for mutant at line 652: EqualityOperator this.getUTCOffset() > previousOffset -> this.getUTCOffset() >= previousOffset
+    test('should not apply DST logic when offset equals previous offset', () => {
+      // Create a date in UTC (no DST changes)
+      const date = new CronDate('2023-06-15T12:00:00', 'UTC');
+      const originalOffset = date.getUTCOffset();
+      const originalTime = date.getTime();
+      
+      // Add an hour - offset should remain the same in UTC
+      // The mutant (>=) would incorrectly trigger DST logic when offset equals previous offset
+      date.addHour();
+      
+      // The offset should remain exactly the same
+      expect(date.getUTCOffset()).toBe(originalOffset);
+      // The time should advance normally
+      expect(date.getTime()).toBe(originalTime + 3600000);
+    });
+  });
 });

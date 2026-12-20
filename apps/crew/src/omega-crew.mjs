@@ -39,7 +39,7 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
       console.log(`Processing batch ${batch.batchId}`)
       
       // Assign work to society and capture the result for completion
-      const assignResult = society.assign({id: batch.batchId, description: 'batch ' + batch.batchId})
+      const assignResult = society.assign({id: batch.batchId + '-' + Date.now(), description: 'batch ' + batch.batchId})
       
       let batchResult
       let verificationOk = false
@@ -116,9 +116,8 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
         
         // Complete the batch regardless of verification status
         try {
-          // Use the work item id from assign result if available, otherwise use batchId
-          const workItemId = assignResult?.workItemId || batch.batchId
-          society.complete(workItemId)
+          // Use the work item id from assign result
+          society.complete(assignResult.workItemId)
           console.log(`OMEGA_COMPLETE ${batch.batchId}`)
         } catch (error) {
           console.error(`OMEGA_COMPLETE ${batch.batchId} failed:`, error.message)

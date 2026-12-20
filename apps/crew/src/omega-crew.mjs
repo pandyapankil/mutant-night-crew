@@ -80,6 +80,9 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
         const tirionHandProcess = await tirionHand.start()
         const tirionResult = await tirionHandProcess
         
+        // Log OMEGA_EXEC message after tirion-hand
+        console.log(`OMEGA_EXEC ${batch.batchId} ok=${tirionResult.value.ok}`)
+        
         // Define and start verifier process for this batch
         const verifier = harness.defineAgentProcess({
           name: 'verifier',
@@ -89,7 +92,7 @@ export async function runOmegaCrew({ runDir, batches, executeBatch, verifyBatch 
             ctx.log('verifying batch', {batchId: batch.batchId})
             
             // Use verifyBatch with the tirion-hand result
-            const v = await verifyBatch(batch, tirionResult)
+            const v = await verifyBatch(batch, tirionResult.value)
             const verificationPassed = v && v.ok
             const receipt = await ctx.verify([
               process.execPath,

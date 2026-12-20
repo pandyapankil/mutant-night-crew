@@ -566,4 +566,110 @@ describe('CronField.sorter mutant kill tests', () => {
       // Real code should correctly identify the last weekday of the month
     });
   });
+
+  describe('CronExpression mutant kill tests for line 302 mutant', () => {
+    // Test for mutant at line 302: EqualityOperator -> limit > 0
+    test('should handle limit=0 correctly in take method', () => {
+      const date = new CronDate('2023-06-15T12:00:00', 'America/New_York');
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([1]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: take(0) should return empty array
+      // Mutant: would return [date] because limit > 0 excludes limit=0
+      expect(cronExpr.take(0)).toEqual([]);
+    });
+  });
+
+  describe('CronExpression mutant kill tests for line 306 and 314 mutants', () => {
+    // Test for mutants at lines 306 and 314: BlockStatement -> empty blocks
+    test('should handle negative limit correctly in take method', () => {
+      const date = new CronDate('2023-06-15T12:00:00', 'America/New_York');
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([1]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: take(-1) should call prev() once
+      // Mutant: would return empty array because for loop body is empty
+      const originalTime = date.getTime();
+      const result = cronExpr.take(-1);
+      expect(result).toHaveLength(1);
+      expect(result[0].getTime()).toBeLessThan(originalTime);
+    });
+  });
+
+  describe('CronExpression mutant kill tests for line 354 mutants', () => {
+    // Test for mutant at line 354: ConditionalExpression -> false
+    test('should correctly reject dates that dont match basic time fields', () => {
+      const date = new CronDate('2023-06-15T12:30:45', 'America/New_York');
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([15]),
+        hour: new CronHour([12]),
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([1]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false because second=45 != 0
+      // Mutant: would return true because condition becomes false
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+    
+    // Test for mutant at line 354: LogicalOperator change
+    test('should correctly reject dates that dont match minute field', () => {
+      const date = new CronDate('2023-06-15T12:30:45', 'America/New_York');
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([15]),
+        hour: new CronHour([12]),
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        dayOfWeek: new CronDayOfWeek([1]),
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false because minute=30 != 15
+      // Mutant: would return true because && becomes ||
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+  });
+
+  describe('CronExpression mutant kill tests for line 423 mutant', () => {
+    // Test for mutant at line 423: LogicalOperator change
+    test('should correctly match day of month wildcard with day of week restriction', () => {
+      const date = new CronDate('2023-06-15T12:00:00', 'America/New_York'); // June 15, 2023 is a Thursday
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        month: new CronMonth([6]),
+        dayOfMonth: new CronDayOfMonth([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]), // Wildcard
+        dayOfWeek: new CronDayOfWeek([5]), // Friday only
+      });
+      const options: CronExpressionOptions = { currentDate: date.toDate() };
+      const cronExpr = new CronExpression(fields, options);
+      
+      // Real code: should return false because Thursday != Friday
+      // Mutant: would return true because || becomes &&
+      expect(cronExpr.includesDate(date)).toBe(false);
+    });
+  });
 });

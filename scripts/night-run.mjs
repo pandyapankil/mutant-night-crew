@@ -2,6 +2,7 @@
 
 import { runOmegaCrew } from '../apps/crew/src/omega-crew.mjs'
 import fs from 'fs/promises'
+import { createWriteStream } from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import { spawn, execFile } from 'child_process'
@@ -167,7 +168,7 @@ async function executeBatchReal(batch) {
     
     // Log file
     const logFile = path.join(logsDir, `${batch.batchId}.log`)
-    const logStream = fs.createWriteStream(logFile)
+    const logStream = createWriteStream(logFile)
     
     // Pipe stdout and stderr to log file
     tirionProcess.stdout.pipe(logStream)
@@ -449,6 +450,11 @@ async function main() {
     
     const wrappedVerifyBatch = async (batch, executionResult) => {
       try {
+        // If execution result is not ok, return {ok:false} without ledger event
+        if (executionResult && !executionResult.ok) {
+          return { ok: false }
+        }
+        
         // Verify the batch
         const verificationResult = await verifyBatch(batch, executionResult)
         

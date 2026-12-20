@@ -2315,4 +2315,113 @@ describe('CronExpressionParser mutants kill tests', () => {
       // but the real code correctly validates constraints
     });
   });
+
+  describe('CronExpressionParser mutants kill tests for line 519', () => {
+    test('should detect LogicalOperator mutant || at line 519', () => {
+      // Test mutant: !isNaN(min) && !isNaN(max) || min >= constraints.min (removes max <= constraints.max and changes && to ||)
+      // This mutant would allow max values that exceed constraints.max
+      
+      // Test with valid range - should work
+      expect(() => {
+        CronExpressionParser.parse('1-59 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with max exceeding constraints - real code should throw, mutant might not
+      // For minute field, max should be <= 59
+      expect(() => {
+        CronExpressionParser.parse('1-60 * * * * *', { strict: true });
+      }).toThrow();
+      
+      // The mutant would allow this because it removes max <= constraints.max check
+      // and uses || instead of &&, making the validation logic incorrect
+    });
+    
+    test('should detect ConditionalExpression mutant true at line 519', () => {
+      // Test mutant: always returns true (disables all validation)
+      // This mutant would accept invalid ranges
+      
+      // Test with invalid min value - real code should throw, mutant would accept
+      expect(() => {
+        CronExpressionParser.parse('abc-59 * * * * *', { strict: true });
+      }).toThrow();
+      
+      // Test with invalid max value - real code should throw, mutant would accept
+      expect(() => {
+        CronExpressionParser.parse('1-xyz * * * * *', { strict: true });
+      }).toThrow();
+      
+      // The mutant would accept these invalid ranges because validation is disabled
+    });
+    
+    test('should detect LogicalOperator mutant || at line 519', () => {
+      // Test mutant: !isNaN(min) || !isNaN(max) (changes && to ||)
+      // This mutant would allow cases where only one of min or max is a number
+      
+      // Test with both min and max valid - should work
+      expect(() => {
+        CronExpressionParser.parse('1-59 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with min invalid but max valid - real code should throw, mutant might work
+      expect(() => {
+        CronExpressionParser.parse('abc-59 * * * * *', { strict: true });
+      }).toThrow();
+      
+      // Test with min valid but max invalid - real code should throw, mutant might work
+      expect(() => {
+        CronExpressionParser.parse('1-xyz * * * * *', { strict: true });
+      }).toThrow();
+      
+      // The mutant would accept these because it uses || instead of &&,
+      // allowing cases where only one parameter is valid
+    });
+  });
+
+  describe('CronExpressionParser mutants kill tests for line 552', () => {
+    test('should detect ArithmeticOperator mutant max + min at line 552', () => {
+      // Test mutant: changes the parsing logic from individual values to sum
+      // This would affect how ranges are parsed
+      
+      // Test normal range parsing - should work correctly
+      expect(() => {
+        CronExpressionParser.parse('1-59 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with specific values that would expose the arithmetic mutant
+      // The mutant would incorrectly parse min and max values
+      expect(() => {
+        CronExpressionParser.parse('10-20/5 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // The mutant would incorrectly calculate min and max values
+      // instead of parsing them individually, which could lead to invalid ranges
+    });
+  });
+
+  describe('CronExpressionParser mutants kill tests for line 580', () => {
+    test('should detect UnaryOperator mutant -val at line 580', () => {
+      // Test mutant: changes +val to -val in the isNaN check
+      // This would negate numeric values instead of returning them as-is
+      
+      // Test with single number - should work correctly
+      expect(() => {
+        CronExpressionParser.parse('5 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // Test with range where the mutant would negate values
+      // Real code: min=5, max=10
+      // Mutant: min=-5, max=-10 (which would fail validation)
+      expect(() => {
+        CronExpressionParser.parse('5-10 * * * * *', { strict: true });
+      }).not.toThrow();
+      
+      // Test with step where the mutant would create negative values
+      expect(() => {
+        CronExpressionParser.parse('5-10/2 * * * * *', { strict: false });
+      }).not.toThrow();
+      
+      // The mutant would negate numeric values, causing issues in range validation
+      // because negative values would fail the min >= constraints.min check
+    });
+  });
 });

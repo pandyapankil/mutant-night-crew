@@ -11,6 +11,8 @@
     "demo:plug": "node scripts/demo-plug.mjs",
     "omega:smoke": "node scripts/omega-smoke.mjs",
     "nightshift": "node apps/crew/src/supervisor.mjs",
+    "night:run": "node scripts/night-run.mjs",
+    "night:rehearsal": "node scripts/night-run.mjs --rehearsal",
     "test": "npm run test:crew && npm run test:target",
     "test:crew": "cd apps/crew && npm test",
     "test:target": "cd packages/target && npm test",

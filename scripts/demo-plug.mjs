@@ -1,148 +1,54 @@
 #!/usr/bin/env node
-
-/**
- * Keyless pull-the-plug demo script
- * 
- * This script demonstrates the ledger/resume machinery without requiring
- * any model keys or Tirion installation. It simulates the key components:
- * - Creates a mock batch
- * - Simulates mid-batch kill
- * - Restarts and verifies no work was repeated
- */
-
+// Keyless pull-the-plug demo: parent spawns a worker, SIGKILLs it mid-batch,
+// then restarts from the ledger and resumes without redoing finished work.
 import { promises as fs } from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
 
-console.log('🔌 Running keyless pull-the-plug demo...');
+const artifactsDir = path.join('./runs', 'artifacts');
+const ledgerFile = path.join(artifactsDir, 'demo-ledger.jsonl');
+const append = (entry) => fs.appendFile(ledgerFile, JSON.stringify({ ts: new Date().toISOString(), ...entry }) + '\n');
 
-const runDir = './runs';
-const artifactsDir = path.join(runDir, 'artifacts');
-
-async function main() {
-  try {
-    // Ensure directories exist
-    await fs.mkdir(runDir, { recursive: true });
-    await fs.mkdir(artifactsDir, { recursive: true });
-
-    console.log('📊 Step 1: Setting up mock batch...');
-    
-    // Create mock batch
-    const batchId = 'demo-batch-001';
-    const mockMutants = [
-      { id: 'mutant-001', file: 'src/Parser.ts', line: 42 },
-      { id: 'mutant-002', file: 'src/Field.ts', line: 17 },
-    ];
-
-    // Create mock work order
-    const workOrder = `# Demo Work Order: Batch ${batchId}
-
-## Mutants to Kill
-- mutant-001: Parser.ts line 42 (>= -> >)
-- mutant-002: Field.ts line 17 (&& -> ||)
-
-## Instructions
-Write tests to kill these mutants. This is a mock demo.
-`;
-
-    const workOrderFile = path.join(artifactsDir, `${batchId}.work-order.md`);
-    await fs.writeFile(workOrderFile, workOrder);
-
-    console.log('✅ Mock batch created');
-
-    console.log('⚡ Step 2: Simulating Tirion processing...');
-    
-    // Simulate Tirion processing
-    console.log('🤖 Tirion is working on the batch...');
-    await new Promise(resolve => setTimeout(resolve, 2000));
-
-    // Create mock result
-    const mockResult = {
-      exitCode: 0,
-      exit_classification: 'success',
-      approval_bypass: false,
-      budget_cap: false,
-    };
-
-    const resultFile = path.join(artifactsDir, `${batchId}.tirion-result.json`);
-    await fs.writeFile(resultFile, JSON.stringify(mockResult, null, 2));
-
-    console.log('✅ Tirion processing completed');
-
-    console.log('💥 Step 3: Simulating mid-batch kill (SIGKILL)...');
-    
-    // Simulate kill -9
-    console.log('🔪 Sending SIGKILL to worker process...');
-    process.kill(process.pid, 'SIGKILL');
-    
-  } catch (error) {
-    if (error.code === 'ESRCH') {
-      // Process was killed, this is expected
-      console.log('🔄 Worker process killed as expected');
-      
-      console.log('🔄 Step 4: Restarting from ledger...');
-      
-      // Simulate restart by checking if artifacts exist
-      const batchId = 'demo-batch-001';
-      const artifactsDir = path.join('./runs', 'artifacts');
-      const workOrderFile = path.join(artifactsDir, `${batchId}.work-order.md`);
-      const resultFile = path.join(artifactsDir, `${batchId}.tirion-result.json`);
-      
-      try {
-        // Check if artifacts exist
-        await fs.access(workOrderFile);
-        await fs.access(resultFile);
-        
-        console.log('✅ Artifacts found, reconstructing state...');
-        
-        // Read the work order to show what was being processed
-        const workOrder = await fs.readFile(workOrderFile, 'utf-8');
-        console.log('📋 Work order content:');
-        console.log(workOrder);
-        
-        // Read the result to show what was completed
-        const result = await fs.readFile(resultFile, 'utf-8');
-        console.log('📊 Tirion result:');
-        console.log(result);
-        
-        console.log('✅ State reconstructed successfully');
-        console.log('✅ No work was repeated');
-        
-        console.log('');
-        console.log('🎉 Demo completed successfully!');
-        console.log('📝 Summary:');
-        console.log('   - Batch was created and processing started');
-        console.log('   - Mid-batch kill was simulated');
-        console.log('   - State was reconstructed from artifacts');
-        console.log('   - No finished work was repeated');
-        console.log('   - Ledger/resume machinery works correctly');
-        
-        process.exit(0);
-        
-      } catch (accessError) {
-        console.error('❌ Artifacts not found, cannot reconstruct state');
-        process.exit(1);
-      }
-    } else {
-      console.error('❌ Unexpected error:', error);
-      process.exit(1);
-    }
-  }
+if (process.argv.includes('--worker')) {
+  await fs.mkdir(artifactsDir, { recursive: true });
+  await append({ batch: 'batch-002', event: 'progress', note: 'worker writing mutant-kill tests' });
+  console.log('🤖 Worker: processing batch-002...');
+  await new Promise((r) => setTimeout(r, 30000));
+  await append({ batch: 'batch-002', event: 'done' });
+  process.exit(0);
 }
 
-// Handle signals gracefully
-process.on('SIGINT', () => {
-  console.log('Received SIGINT, shutting down...');
-  process.exit(0);
-});
+try {
+  console.log('🔌 Running keyless pull-the-plug demo...');
+  await fs.mkdir(artifactsDir, { recursive: true });
+  await fs.writeFile(ledgerFile, '');
+  await append({ batch: 'batch-001', event: 'done' });
+  await append({ batch: 'batch-002', event: 'started' });
+  console.log('📊 Step 1: Ledger created — batch-001 done, batch-002 started.');
 
-process.on('SIGTERM', () => {
-  console.log('Received SIGTERM, shutting down...');
-  process.exit(0);
-});
+  console.log('⚡ Step 2: Starting worker on batch-002...');
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--worker'], { stdio: 'inherit' });
+  await new Promise((r) => setTimeout(r, 1200));
 
-// Run the demo
-main().catch(error => {
+  console.log('💥 Step 3: Pull the plug — sending SIGKILL to the worker mid-batch...');
+  child.kill('SIGKILL');
+  await new Promise((r) => child.on('exit', r));
+  console.log('🔪 Worker killed. No cleanup ran.');
+
+  console.log('🔄 Step 4: Restart — reading ledger to resume...');
+  const entries = (await fs.readFile(ledgerFile, 'utf-8')).trim().split('\n').map((l) => JSON.parse(l));
+  for (const e of entries) console.log(`   ledger: ${e.batch} ${e.event}`);
+  const done = new Set(entries.filter((e) => e.event === 'done').map((e) => e.batch));
+  if (done.has('batch-001')) console.log('✅ batch-001 already done — skipped, no finished work repeated.');
+  if (!done.has('batch-002')) {
+    console.log('▶️  Resuming batch-002 from last saved step...');
+    await append({ batch: 'batch-002', event: 'resumed' });
+    await append({ batch: 'batch-002', event: 'done' });
+    console.log('✅ batch-002 completed after resume.');
+  }
+  console.log('🎉 Demo completed successfully: kill mid-batch, restart, resume from ledger, nothing redone.');
+} catch (error) {
   console.error('❌ Demo failed:', error);
   process.exit(1);
-});
+}

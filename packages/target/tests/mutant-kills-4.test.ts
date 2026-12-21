@@ -255,4 +255,56 @@ describe('CronExpression mutant killing tests', () => {
       expect(date.getHours()).toBe(originalHours + 1);
     });
   });
+
+  // Tests to kill mutants at line 653 (ConditionalExpression -> true)
+  describe('applyDateOperation mutants at line 653', () => {
+    test('should not handle DST for Subtract operation (kills true mutant)', () => {
+      // Create a date during normal time (no DST transition)
+      const date = new CronDate('2023-01-15T03:30:00', 'America/New_York');
+      const originalHours = date.getHours();
+      
+      // Use Subtract operation - real code should NOT enter DST handling block
+      // because op === DateMathOp.Add is false
+      // But mutant would enter because condition is replaced with true
+      date.applyDateOperation(DateMathOp.Subtract, TimeUnit.Hour, 1);
+      
+      // Real code: should NOT handle DST because op is Subtract, not Add
+      // Mutant: would incorrectly handle DST because condition is always true
+      // The test should pass with real code (no DST handling) but fail with mutant
+      expect(date.getHours()).toBe(originalHours - 1);
+    });
+    
+    test('should not handle DST for small advance (kills true mutant)', () => {
+      // Create a date during normal time (no DST transition)
+      const date = new CronDate('2023-01-15T01:30:00', 'America/New_York');
+      const originalHours = date.getHours();
+      
+      // Use Add operation with 1 hour - advance will be 1, which is < 2
+      // Real code should NOT enter DST handling block because advance >= 2 is false
+      // But mutant would enter because condition is replaced with true
+      date.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // Real code: should NOT handle DST because advance < 2
+      // Mutant: would incorrectly handle DST because condition is always true
+      // The test should pass with real code (no DST handling) but fail with mutant
+      expect(date.getHours()).toBe(originalHours + 1);
+    });
+    
+    test('should not handle DST when offset does not increase (kills true mutant)', () => {
+      // Create a date where UTC offset does not increase
+      const date = new CronDate('2023-01-15T01:30:00', 'America/New_York');
+      const originalHours = date.getHours();
+      const originalOffset = date.getUTCOffset();
+      
+      // Use Add operation - real code should NOT enter DST handling block
+      // because this.getUTCOffset() > previousOffset is false (no DST transition)
+      // But mutant would enter because condition is replaced with true
+      date.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // Real code: should NOT handle DST because offset did not increase
+      // Mutant: would incorrectly handle DST because condition is always true
+      // The test should pass with real code (no DST handling) but fail with mutant
+      expect(date.getHours()).toBe(originalHours + 1);
+    });
+  });
 });

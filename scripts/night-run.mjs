@@ -5,7 +5,7 @@ import fs from 'fs/promises'
 import { createWriteStream } from 'fs'
 import path from 'path'
 import crypto from 'crypto'
-import { spawn, execFile } from 'child_process'
+import { spawn, execFile, execFileSync } from 'child_process'
 import {promisify} from 'util'; const execFileAsync=promisify(execFile);
 
 // Constants
@@ -331,6 +331,27 @@ async function main() {
   const runDir = process.env.RUN_DIR || DEFAULT_RUN_DIR
   const ledgerPath = path.join(runDir, 'ledger.jsonl')
   
+  // Best-effort setup commands (ignore failures)
+  try {
+    execFileSync('chmod', ['go-w', '/home/hatch', '/home/hatch/workspace'])
+  } catch (error) {
+    console.log('⚠️  chmod command failed (ignored):', error.message)
+  }
+  
+  try {
+    execFileSync('/home/hatch/.local/bin/tirion', [
+      'workspaces', 'relink', '76a69966b2ca317968928ce35263cdb4', 
+      '/home/hatch/workspace/mutant-night-crew', '--allow-cross-volume'
+    ], {
+      env: {
+        ...process.env,
+        TIRION_HOME: '/home/hatch/workspace/hackathon-ideas/nightshift/tirion-home'
+      }
+    })
+  } catch (error) {
+    console.log('⚠️  tirion relink command failed (ignored):', error.message)
+  }
+  
   console.log(`🌙 Night run starting in mode: ${isRehearsal ? 'REHEARSAL' : 'REAL'}${oneBatch ? ' (ONE BATCH)' : ''}`)
   console.log(`📁 Run directory: ${runDir}`)
   
@@ -417,6 +438,22 @@ async function main() {
           ledger.push(rejectEvent)
           
           console.log(`❌ Batch ${batch.batchId} rejected: ${rejectEvent.reason}`)
+          
+          // Track consecutive rejections for abort logic
+          const currentTime = Date.now()
+          if (lastRejectTime && currentTime - lastRejectTime < 60000) {
+            consecutiveRejectCount++
+          } else {
+            consecutiveRejectCount = 1
+          }
+          lastRejectTime = currentTime
+          
+          // Abort if 3 consecutive batches rejected in under 60s
+          if (consecutiveRejectCount >= 3) {
+            console.error(`❌ Aborting run: 3 consecutive batches rejected in under 60s`)
+            throw new Error('Run aborted: 3 consecutive batch rejections in under 60s')
+          }
+          
           return executionResult
         }
         
@@ -469,6 +506,22 @@ async function main() {
           ledger.push(rejectEvent)
           
           console.log(`❌ Batch ${batch.batchId} rejected: ${rejectEvent.reason}`)
+          
+          // Track consecutive rejections for abort logic
+          const currentTime = Date.now()
+          if (lastRejectTime && currentTime - lastRejectTime < 60000) {
+            consecutiveRejectCount++
+          } else {
+            consecutiveRejectCount = 1
+          }
+          lastRejectTime = currentTime
+          
+          // Abort if 3 consecutive batches rejected in under 60s
+          if (consecutiveRejectCount >= 3) {
+            console.error(`❌ Aborting run: 3 consecutive batches rejected in under 60s`)
+            throw new Error('Run aborted: 3 consecutive batch rejections in under 60s')
+          }
+          
           return verificationResult
         }
         
@@ -510,6 +563,10 @@ async function main() {
       }
     }
     
+    // Track consecutive rejections for abort logic
+    let consecutiveRejectCount = 0
+    let lastRejectTime = null
+    
     // Route batches through runOmegaCrew
     const omegaResult = await runOmegaCrew({
       runDir,
@@ -525,6 +582,15 @@ async function main() {
     const skippedCount = totalCount - pendingBatches.length
     
     console.log('RUN_DONE batches=' + completedCount + ' rejected=' + rejectedCount + ' skipped=' + skippedCount)
+    
+    // Run node --check to validate syntax
+    try {
+      execFileSync('node', ['--check', process.argv[1]])
+      console.log('✅ Syntax check passed')
+    } catch (error) {
+      console.error('❌ Syntax check failed:', error.message)
+      // Don't exit, just log the error
+    }
     
   } catch (error) {
     console.error('❌ Night run failed:', error.message)

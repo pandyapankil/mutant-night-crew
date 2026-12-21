@@ -731,4 +731,149 @@ describe('CronExpression mutant killing tests', () => {
       expect(prev.getHours()).toBe(8); // Should jump to 8 AM
     });
   });
+
+  // Tests to kill mutants at line 488 (EqualityOperator -> i <= steps)
+  describe('matchHour mutants at line 488 (i <= steps)', () => {
+    test('should stop at correct hour with forward iteration (kills <= mutant)', () => {
+      // Create a cron expression
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // 2 PM
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T10:00:00' }); // 10 AM
+      
+      // Real code: i < steps (stops at correct hour)
+      // Mutant: i <= steps (runs one extra iteration, overshoots)
+      
+      const next = cron.next();
+      expect(next).toBeDefined();
+      expect(next.getHours()).toBe(14); // Should be exactly 2 PM
+    });
+    
+    test('should stop at correct hour with backward iteration (kills <= mutant)', () => {
+      // Create a cron expression
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([8]), // 8 AM
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T14:00:00' }); // 2 PM
+      
+      // Real code: i < steps (stops at correct hour)
+      // Mutant: i <= steps (runs one extra iteration, overshoots)
+      
+      const prev = cron.prev();
+      expect(prev).toBeDefined();
+      expect(prev.getHours()).toBe(8); // Should be exactly 8 AM
+    });
+  });
+
+  // Tests to kill mutants at line 488 (UpdateOperator -> i--)
+  describe('matchHour mutants at line 488 (i--)', () => {
+    test('should iterate forward correctly (kills i-- mutant)', () => {
+      // Create a cron expression
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // 2 PM
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T10:00:00' }); // 10 AM
+      
+      // Real code: i++ (moves forward)
+      // Mutant: i-- (moves backward, never reaches target)
+      
+      const next = cron.next();
+      expect(next).toBeDefined();
+      expect(next.getHours()).toBe(14); // Should reach 2 PM
+    });
+    
+    test('should iterate backward correctly (kills i-- mutant)', () => {
+      // Create a cron expression
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([8]), // 8 AM
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T14:00:00' }); // 2 PM
+      
+      // Real code: i++ (moves forward in reverse iteration)
+      // Mutant: i-- (moves backward further, never reaches target)
+      
+      const prev = cron.prev();
+      expect(prev).toBeDefined();
+      expect(prev.getHours()).toBe(8); // Should reach 8 AM
+    });
+  });
+
+  // Tests to kill mutants at line 492 (ConditionalExpression mutants)
+  describe('matchHour mutants at line 492 (ConditionalExpression)', () => {
+    test('should break forward iteration at correct hour (kills false mutant)', () => {
+      // Create a cron expression
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // 2 PM
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T10:00:00' }); // 10 AM
+      
+      // Real code: if (!reverse && currentDate.getHours() >= nextHour) break
+      // Mutant: condition always false (never breaks, infinite loop or wrong behavior)
+      
+      const next = cron.next();
+      expect(next).toBeDefined();
+      expect(next.getHours()).toBe(14); // Should stop at 2 PM
+    });
+    
+    test('should break backward iteration at correct hour (kills true mutant)', () => {
+      // Create a cron expression
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([8]), // 8 AM
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T14:00:00' }); // 2 PM
+      
+      // Real code: if (reverse && currentDate.getHours() <= nextHour) break
+      // Mutant: condition always true (breaks immediately, wrong behavior)
+      
+      const prev = cron.prev();
+      expect(prev).toBeDefined();
+      expect(prev.getHours()).toBe(8); // Should stop at 8 AM
+    });
+  });
+
+  // Tests to kill mutants at line 492 (EqualityOperator -> currentDate.getHours() >= nextHour)
+  describe('matchHour mutants at line 492 (EqualityOperator)', () => {
+    test('should break forward iteration at correct boundary (kills >= mutant)', () => {
+      // Create a cron expression that requires exact hour matching
+      const cron = new CronExpression(new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([14]), // 2 PM (exact match required)
+        dayOfMonth: new CronDayOfMonth([1]),
+        month: new CronMonth([1]),
+        dayOfWeek: new CronDayOfWeek([1])
+      }), { currentDate: '2023-01-01T10:00:00' }); // 10 AM
+      
+      // Real code: if (!reverse && currentDate.getHours() >= nextHour) break
+      // Mutant: changes >= to > (breaks one hour early)
+      
+      const next = cron.next();
+      expect(next).toBeDefined();
+      expect(next.getHours()).toBe(14); // Should be exactly 2 PM
+    });
+  });
 });

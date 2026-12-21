@@ -4,6 +4,9 @@ import { CronDayOfWeek } from '../src/fields/CronDayOfWeek';
 import { CronField } from '../src/fields/CronField';
 import { CronChars } from '../src/fields/types';
 import { CronFieldCollection } from '../src/CronFieldCollection';
+import { CronMonth } from '../src/fields/CronMonth';
+import { CronDayOfMonth } from '../src/fields/CronDayOfMonth';
+import { CronSecond, CronMinute, CronHour } from '../src/fields';
 import { seededRandom } from '../src/utils/random';
 
 describe('CronExpressionParser placeholder test', () => {
@@ -1148,6 +1151,70 @@ describe('Mutant kill tests for CronFieldCollection', () => {
       // Find the W character
       const wIndex = result.findIndex((range: any) => range.start === 'W');
       expect(wIndex).toBeGreaterThan(-1);
+    });
+    
+    test('should kill mutant at line 398: ConditionalExpression (true)', () => {
+      // Test that the condition field instanceof CronDayOfMonth is correctly evaluated
+      // If mutant changes this to always true, it would incorrectly apply day-of-month logic to other fields
+      
+      const collection = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // Test with minute field - should NOT use day-of-month logic
+      const minuteResult = collection.stringifyField(collection.minute);
+      expect(minuteResult).toBe('0');
+      
+      // Test with dayOfMonth field - should use day-of-month logic
+      const dayResult = collection.stringifyField(collection.dayOfMonth);
+      expect(dayResult).toBe('15');
+      
+      // If the mutant condition was always true, it would apply day-of-month logic to minute field
+      // which would give wrong results
+    });
+    
+    test('should kill mutant at line 398: ArithmeticOperator (this.#month.values[0] + 1)', () => {
+      // Test the arithmetic calculation for days in month when there's only one month
+      // If mutant changes +1 to -1, it would calculate wrong number of days
+      
+      // Test with February (month 2) - has 28 days in non-leap year
+      const febCollection = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([28]), // Last day of February
+        month: new CronMonth([2]), // February
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // Test with April (month 4) - has 30 days
+      const aprCollection = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([30]), // Last day of April
+        month: new CronMonth([4]), // April
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      
+      // The calculation: CronMonth.daysInMonth[month - 1]
+      // For February (month 2): daysInMonth[2 - 1] = daysInMonth[1] = 28
+      // For April (month 4): daysInMonth[4 - 1] = daysInMonth[3] = 30
+      
+      const febResult = febCollection.stringifyField(febCollection.dayOfMonth);
+      const aprResult = aprCollection.stringifyField(aprCollection.dayOfMonth);
+      
+      expect(febResult).toBe('28');
+      expect(aprResult).toBe('30');
+      
+      // If the mutant changed +1 to -1, it would use wrong indices:
+      // For February: daysInMonth[2 + 1] = daysInMonth[3] = 30 (wrong!)
+      // For April: daysInMonth[4 + 1] = daysInMonth[5] = 31 (wrong!)
     });
   });
 });

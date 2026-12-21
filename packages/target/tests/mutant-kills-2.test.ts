@@ -1,5 +1,5 @@
 import { CronExpressionParser } from '../src/CronExpressionParser';
-import { CronDate } from '../src/CronDate';
+import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
 
 describe('CronExpressionParser placeholder test', () => {
   test('should parse a simple cron expression', () => {
@@ -229,6 +229,74 @@ describe('CronDate timezone behavior', () => {
       
       const leap27 = new CronDate('2024-02-27T00:00:00.000Z');
       expect(leap27.isLastWeekdayOfMonth()).toBe(true);
+    });
+    
+    // Mutant 1: src/CronDate.ts,613,ArithmeticOperator,month + 1,261
+    // This mutant changes month - 1 to month + 1 in DAYS_IN_MONTH array access
+    test('should handle February correctly without index out of bounds', () => {
+      // Test with February - this would cause index error with mutant (month + 1 = 12+)
+      const febDate = new CronDate('2023-02-15T00:00:00.000Z'); // Non-leap year February
+      expect(febDate.isLastWeekdayOfMonth()).toBe(false); // Feb 15 is not last weekday
+      
+      const leapFebDate = new CronDate('2024-02-15T00:00:00.000Z'); // Leap year February
+      expect(leapFebDate.isLastWeekdayOfMonth()).toBe(false); // Feb 15 is not last weekday
+      
+      // Test the edge case - last day of February
+      const feb28 = new CronDate('2023-02-28T00:00:00.000Z'); // Non-leap year
+      expect(feb28.isLastWeekdayOfMonth()).toBe(true);
+      
+      const feb29 = new CronDate('2024-02-29T00:00:00.000Z'); // Leap year
+      expect(feb29.isLastWeekdayOfMonth()).toBe(true);
+      
+      // Test that the array access works for all months, not just February
+      const janDate = new CronDate('2023-01-15T00:00:00.000Z');
+      expect(janDate.isLastWeekdayOfMonth()).toBe(false);
+      
+      const decDate = new CronDate('2023-12-15T00:00:00.000Z');
+      expect(decDate.isLastWeekdayOfMonth()).toBe(false);
+    });
+    
+    // Mutants 2 & 3: src/CronDate.ts,635,ConditionalExpression,true,287 and 289
+    // This mutant changes the conditional to always be true, causing DST handling to always execute
+    test('should handle DST transitions correctly without always applying DST handling', () => {
+      // Test with a date that should NOT trigger DST handling (op !== Add or hoursLength === 24)
+      const date = new CronDate('2023-01-01T12:00:00.000Z'); // UTC, no DST
+      
+      // Test with Subtract operation - should not trigger DST handling
+      const beforeDate = new CronDate('2023-01-01T12:00:00.000Z');
+      const beforeHours = beforeDate.getHours();
+      const beforeOffset = beforeDate.getUTCOffset();
+      
+      // This should not trigger the DST handling code with real code
+      // but would with the mutant (conditional always true)
+      beforeDate.applyDateOperation(DateMathOp.Subtract, TimeUnit.Hour);
+      
+      // The date should change normally but DST properties should remain unchanged
+      expect(beforeDate.getHours()).toBe(beforeHours - 1);
+      expect(beforeDate.getUTCOffset()).toBe(beforeOffset);
+      
+      // Test with Add operation but hoursLength === 24 (full day)
+      const fullDayDate = new CronDate('2023-01-01T12:00:00.000Z');
+      const fullDayHours = fullDayDate.getHours();
+      const fullDayOffset = fullDayDate.getUTCOffset();
+      
+      // This should not trigger DST handling with real code
+      // but would with the mutant (conditional always true)
+      fullDayDate.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 24);
+      
+      // The date should change normally but DST properties should remain unchanged
+      expect(fullDayDate.getHours()).toBe(fullDayHours + 1);
+      expect(fullDayDate.getUTCOffset()).toBe(fullDayOffset);
+      
+      // Test with a timezone that has DST to ensure normal behavior
+      const dstDate = new CronDate('2023-06-15T12:00:00.000Z', 'America/New_York'); // DST active
+      const dstHours = dstDate.getHours();
+      const dstOffset = dstDate.getUTCOffset();
+      
+      // Normal operation should work correctly
+      dstDate.applyDateOperation(DateMathOp.Add, TimeUnit.Hour);
+      expect(dstDate.getHours()).toBe(dstHours + 1);
+      // Offset might change if crossing DST boundary, but that's normal behavior
     });
   });
 });

@@ -32,3 +32,41 @@ Processing batch batch-002
 [agent tirion-hand agent_process_cfad2267-96ca-444d-8188-9eff44203700] executing batch {"batchId":"batch-002"}
 🚀 Starting batch batch-002
 🚀 Executing batch batch-002 with Tirion
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+⚠️  chmod command failed (ignored): Command failed: chmod go-w /home/hatch /home/hatch/workspace
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+
+x cannot relink workspace 76a69966b2ca317968928ce35263cdb4 to /home/runner/work/mutant-night-crew/mutant-night-crew: that canonical path is already linked to workspace d3bf75c6280855a24bcdb0860a33a828
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+⚠️  tirion relink command failed (ignored): Command failed: /home/runner/.local/bin/tirion workspaces relink 76a69966b2ca317968928ce35263cdb4 /home/runner/work/mutant-night-crew/mutant-night-crew --allow-cross-volume
+x cannot relink workspace 76a69966b2ca317968928ce35263cdb4 to /home/runner/work/mutant-night-crew/mutant-night-crew: that canonical path is already linked to workspace d3bf75c6280855a24bcdb0860a33a828
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+
+🌙 Night run starting in mode: REAL
+📁 Run directory: runs/actions-chained-2026-12-21/leg1
+📊 Loaded 108 survivors
+🎯 Created 22 batches
+📖 Read 3 ledger events
+🎯 Processing 1 pending batches
+🚀 Starting Omega crew processing...
+Processing batch batch-001
+[agent triager agent_process_924a2ab3-0580-4bbf-8396-407f75812015] classify {"batchId":"batch-001"}
+[agent tirion-hand agent_process_fc7d5356-2b36-4fd9-8ec6-25299fa6c3ec] executing batch {"batchId":"batch-001"}
+🚀 Starting batch batch-001
+🚀 Executing batch batch-001 with Tirion
+OMEGA_EXEC batch-001 ok=true
+[agent verifier agent_process_0d44bff0-400c-43de-b0e3-b3dac5de818f] verifying batch {"batchId":"batch-001"}
+🔍 Running mutant-kills test for batch batch-001
+✅ Mutant-kills test passed for batch batch-001
+🔍 Running full test suite for batch batch-001
+✅ Full test suite passed for batch batch-001
+🎉 Batch batch-001 verification successful, committing test file
+✅ Batch batch-001 completed successfully
+OMEGA_COMPLETE batch-001 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-001-1797842760963.
+[agent reporter agent_process_283e0620-ac5e-41f4-988d-2f0fc82891e6] reporting batch artifacts {"batchId":"batch-001"}
+OMEGA_BATCH batch-001 ok=true
+OMEGA_CREW_OK
+RUN_DONE batches=1 rejected=1 skipped=0
+✅ Syntax check passed

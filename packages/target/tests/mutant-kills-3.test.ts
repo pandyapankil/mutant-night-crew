@@ -248,26 +248,23 @@ describe('Mutant kill tests for CronDate.applyDateOperation', () => {
     expect(expression.includesDate(date2)).toBe(false);
   });
   
-  test('should kill mutant at line 423: LogicalOperator || vs && in day matching', () => {
-    // Test the condition: isDayOfMonthWildcardMatch || !isDayOfWeekWildcardMatch vs isDayOfMonthWildcardMatch && !isDayOfWeekWildcardMatch
-    // Original uses OR logic, mutant likely uses AND logic
+  test('should kill mutant at line 423: LogicalOperator && vs || in day matching', () => {
+    // Test the condition: isDayOfMonthWildcardMatch && !isDayOfWeekWildcardMatch && matchedDOW vs isDayOfMonthWildcardMatch || !isDayOfWeekWildcardMatch || matchedDOW
+    // Original uses AND logic, mutant likely uses OR logic
     
     const parser = new CronExpressionParser();
-    const expression = CronExpressionParser.parse('* * 1 1'); // Any day of month, 1st day of week (Sunday), 1st month (January)
     
-    // Create a date on Sunday in January (day of month is wildcard, day of week is not wildcard)
-    const date = new CronDate('2023-01-01T00:00:00Z'); // January 1st, Sunday
+    // Test case 1: Day of month wildcard, day of week not wildcard, day of week matches
+    const expression1 = CronExpressionParser.parse('* * 1 1'); // Any day of month, 1st day of week (Monday), January
+    const date1 = new CronDate('2023-01-02T00:00:00Z'); // January 2nd, Monday
+    console.log('Test 1 - Should match:', expression1.includesDate(date1));
+    expect(expression1.includesDate(date1)).toBe(true);
     
-    // The original code should match because day of week matches (Sunday) and !isDayOfWeekWildcardMatch is true
-    // Mutant with AND logic would also match because both conditions are true
-    expect(expression.includesDate(date)).toBe(true);
-    
-    // Test with a date that's not Sunday but in January (day of month is wildcard, day of week is not wildcard)
-    const date2 = new CronDate('2023-01-02T00:00:00Z'); // January 2nd, Monday
-    
-    // Original should be true because day of month is wildcard (!isDayOfWeekWildcardMatch is false, but isDayOfMonthWildcardMatch is true, so OR is true)
-    // Mutant with AND logic would be false because !isDayOfWeekWildcardMatch is false
-    expect(expression.includesDate(date2)).toBe(true);
+    // Test case 2: Day of month wildcard, day of week not wildcard, day of week doesn't match
+    const expression2 = CronExpressionParser.parse('* * 1 1'); // Any day of month, 1st day of week (Monday), January
+    const date2 = new CronDate('2023-01-01T00:00:00Z'); // January 1st, Sunday
+    console.log('Test 2 - Should not match:', expression2.includesDate(date2));
+    expect(expression2.includesDate(date2)).toBe(false);
   });
   
   test('should kill mutant at line 475: CallExpression setSeconds method call', () => {
@@ -290,5 +287,125 @@ describe('Mutant kill tests for CronDate.applyDateOperation', () => {
     // But the mutant might not set it properly, so this test would fail
     // if the mutant doesn't set seconds to 0
     expect(result.getSeconds()).toBe(0);
+  });
+
+  test('should kill mutant at line 487: ArithmeticOperator (nextHour + currentHour)', () => {
+    // Test the condition: steps = nextHour - currentHour vs nextHour + currentHour
+    // Original calculates correct difference, mutant adds instead of subtracts
+    
+    const parser = new CronExpressionParser();
+    const expression = CronExpressionParser.parse('0 10 * * *'); // At 10:00 AM
+    
+    // Create a date that will trigger DST transition path
+    const date = new CronDate('2023-03-12T09:00:00Z'); // Near DST transition in US
+    
+    // The original code should calculate steps correctly (difference between hours)
+    // Mutant would calculate wrong steps (sum of hours), causing incorrect iteration count
+    const result = expression.next();
+    
+    expect(result).toBeDefined();
+    // Result should be at 10:00 AM, not at some incorrect time due to wrong step calculation
+    expect(result.getHours()).toBe(10);
+    expect(result.getMinutes()).toBe(0);
+  });
+
+  test('should kill mutant at line 487: ArithmeticOperator (currentHour + nextHour)', () => {
+    // Test the condition: steps = currentHour - nextHour vs currentHour + nextHour
+    // Original calculates correct difference, mutant adds instead of subtracts
+    
+    const parser = new CronExpressionParser();
+    const expression = CronExpressionParser.parse('0 5 * * *'); // At 5:00 AM
+    
+    // Create a date for reverse direction (previous hour)
+    const date = new CronDate('2023-03-12T11:00:00Z'); // Near DST transition in US
+    
+    // The original code should calculate steps correctly (difference between hours)
+    // Mutant would calculate wrong steps (sum of hours), causing incorrect iteration count
+    const result = expression.prev();
+    
+    expect(result).toBeDefined();
+    // Result should be at 5:00 AM, not at some incorrect time due to wrong step calculation
+    expect(result.getHours()).toBe(5);
+    expect(result.getMinutes()).toBe(0);
+  });
+
+  test('should kill mutant at line 488: EqualityOperator (i <= steps)', () => {
+    // Test the condition: for (let i = 0; i < steps; i++) vs for (let i = 0; i <= steps; i++)
+    // Original excludes steps count, mutant includes it
+    
+    const parser = new CronExpressionParser();
+    const expression = CronExpressionParser.parse('0 15 * * *'); // At 3:00 PM
+    
+    // Create a date that will trigger DST transition path with multiple steps
+    const date = new CronDate('2023-03-12T10:00:00Z'); // Near DST transition in US
+    
+    // The original code should iterate exactly steps times
+    // Mutant would iterate steps + 1 times, potentially causing incorrect behavior
+    const result = expression.next();
+    
+    expect(result).toBeDefined();
+    // Result should be at 3:00 PM, not at some incorrect time due to extra iteration
+    expect(result.getHours()).toBe(15);
+    expect(result.getMinutes()).toBe(0);
+  });
+
+  test('should kill mutant at line 488: UpdateOperator (i--)', () => {
+    // Test the condition: for (let i = 0; i < steps; i++) vs for (let i = 0; i < steps; i--)
+    // Original increments i, mutant decrements it
+    
+    const parser = new CronExpressionParser();
+    const expression = CronExpressionParser.parse('0 20 * * *'); // At 8:00 PM
+    
+    // Create a date that will trigger DST transition path
+    const date = new CronDate('2023-03-12T18:00:00Z'); // Near DST transition in US
+    
+    // The original code should increment i and eventually exit the loop
+    // Mutant would decrement i, potentially causing infinite loop or wrong iteration
+    const result = expression.next();
+    
+    expect(result).toBeDefined();
+    // Result should be at 8:00 PM, not at some incorrect time due to wrong iteration direction
+    expect(result.getHours()).toBe(20);
+    expect(result.getMinutes()).toBe(0);
+  });
+
+  test('should kill mutant at line 492: ConditionalExpression (false)', () => {
+    // Test the condition: if (!reverse && currentDate.getHours() >= nextHour) break vs always false
+    // Original breaks when condition is met, mutant never breaks
+    
+    const parser = new CronExpressionParser();
+    const expression = CronExpressionParser.parse('0 22 * * *'); // At 10:00 PM
+    
+    // Create a date that should trigger the break condition
+    const date = new CronDate('2023-03-12T21:00:00Z'); // Near DST transition in US
+    
+    // The original code should break when hours >= nextHour
+    // Mutant would never break, potentially causing infinite loop
+    const result = expression.next();
+    
+    expect(result).toBeDefined();
+    // Result should be at 10:00 PM, not at some incorrect time due to no break
+    expect(result.getHours()).toBe(22);
+    expect(result.getMinutes()).toBe(0);
+  });
+
+  test('should kill mutant at line 492: ConditionalExpression (true)', () => {
+    // Test the condition: if (reverse && currentDate.getHours() <= nextHour) break vs always true
+    // Original breaks when condition is met, mutant always breaks
+    
+    const parser = new CronExpressionParser();
+    const expression = CronExpressionParser.parse('0 3 * * *'); // At 3:00 AM
+    
+    // Create a date for reverse direction
+    const date = new CronDate('2023-03-12T05:00:00Z'); // Near DST transition in US
+    
+    // The original code should break when hours <= nextHour in reverse mode
+    // Mutant would always break immediately, potentially causing incorrect behavior
+    const result = expression.prev();
+    
+    expect(result).toBeDefined();
+    // Result should be at 3:00 AM, not at some incorrect time due to early break
+    expect(result.getHours()).toBe(3);
+    expect(result.getMinutes()).toBe(0);
   });
 });

@@ -724,4 +724,116 @@ describe('Mutant kill tests for CronField', () => {
     // The mutant's type assertion change could affect type checking
     // This test ensures the max value is correctly typed and returned
   });
+
+  test('should kill mutant at line 240: ConditionalExpression (true)', () => {
+    // Create a test class that extends CronField with empty chars
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; } // Empty chars array
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test case where chars.length === 0, so condition should be false
+    // Use an invalid value to force validation to fail and expose the charsString logic
+    const field = new TestField([99], { rawValue: '99' });
+    
+    // Real code: charsString should be empty string when chars.length > 0 is false
+    expect(() => field.validate()).toThrow('expected range 0-23');
+    
+    // The mutant would always return true for chars.length > 0, creating wrong charsString
+    // This test ensures the condition correctly evaluates when chars is empty
+  });
+  
+  test('should kill mutant at line 240: EqualityOperator (this.chars.length >= 0)', () => {
+    // Create a test class that extends CronField with empty chars
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; } // Empty chars array
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test case where chars.length === 0, so condition should be false
+    // Use an invalid value to force validation to fail and expose the charsString logic
+    const field = new TestField([99], { rawValue: '99' });
+    
+    // Real code: chars.length > 0 should be false when chars is empty
+    expect(() => field.validate()).toThrow('expected range 0-23');
+    
+    // The mutant would always return true since length >= 0 is always true
+    // This test ensures the condition correctly evaluates when chars is empty
+  });
+  
+  test('should kill mutant at line 240: StringLiteral (Stryker was here!)', () => {
+    // Create a test class that extends CronField with chars
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return ['L', 'W']; } // Non-empty chars array
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test case where chars exist and should be included in error message
+    const field = new TestField([99], { rawValue: '99' }); // Invalid value
+    
+    // Real code: error message should include chars when validation fails
+    expect(() => field.validate()).toThrow('expected range 0-23 or chars LW');
+    
+    // The mutant would always return 'Stryker was here!' instead of actual chars
+    // This test ensures the chars are correctly included in the error message
+  });
+  
+  test('should kill mutant at line 240: StringLiteral (Stryker was here!) - duplicate test', () => {
+    // Create a test class that extends CronField with chars
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return ['L', 'W']; } // Different chars array
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test case where chars exist and should be included in error message
+    const field = new TestField([25], { rawValue: '25' }); // Invalid value
+    
+    // Real code: error message should include chars when validation fails
+    expect(() => field.validate()).toThrow('expected range 0-23 or chars LW');
+    
+    // The mutant would always return 'Stryker was here!' instead of actual chars
+    // This test ensures the chars are correctly included in the error message
+  });
+  
+  test('should kill mutant at line 245: ConditionalExpression (true)', () => {
+    // Create a test class with valid range
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test case where all values are valid, so isValidRange should be true
+    const field = new TestField([5, 10, 15], { rawValue: '5,10,15' });
+    
+    // Real code: !isValidRange should be false when all values are valid
+    expect(() => field.validate()).not.toThrow();
+    
+    // The mutant would always throw an error since !isValidRange becomes true
+    // This test ensures validation passes when all values are in range
+  });
 });

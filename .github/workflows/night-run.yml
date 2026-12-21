@@ -1,5 +1,7 @@
 name: Night Run (chained)
 on:
+  push:
+    paths: ['.trigger-full']
   schedule:
     - cron: '10 8 21 12 *'
     - cron: '50 8 21 12 *'

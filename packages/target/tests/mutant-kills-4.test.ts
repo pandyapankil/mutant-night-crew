@@ -2,7 +2,7 @@ import { CronExpressionParser } from '../src/CronExpressionParser';
 import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
 import { CronExpression } from '../src/CronExpression';
 import { CronFieldCollection } from '../src/CronFieldCollection';
-import { CronSecond, CronMinute, CronHour, CronDayOfMonth, CronMonth, CronDayOfWeek } from '../src/fields';
+import { CronSecond, CronMinute, CronHour, CronDayOfMonth, CronMonth, CronDayOfWeek, CronField } from '../src/fields';
 
 describe('CronExpressionParser placeholder test', () => {
   test('should parse a simple cron expression', () => {
@@ -1080,6 +1080,90 @@ describe('CronExpression mutant killing tests', () => {
         results2.push(prng2());
       }
       expect(results).toEqual(results2);
+    });
+
+    // Test to kill StringLiteral mutant at line 39: "Stryker was here!"
+    test('should detect wildcard mutant in #isWildcardValue method (line 39)', () => {
+      const CronMinute = require('../src/fields/CronMinute').CronMinute;
+      
+      // Create a field with empty rawValue - should check if all values in range are included
+      const field = new CronMinute([0, 1, 2, 3, 4, 5]); // minute 0-5, but should be 0-59
+      
+      // Real code: this should return false because not all values 0-59 are included
+      // Mutant: might return true if it uses hardcoded "Stryker was here!"
+      expect((field as any).wildcard).toBe(false);
+      
+      // Create a field with all values in range
+      const allMinutes = Array.from({ length: 60 }, (_, i) => i);
+      const fullField = new CronMinute(allMinutes);
+      expect((fullField as any).wildcard).toBe(true);
+    });
+
+    // Test to kill ObjectLiteral mutant at line 95: {}
+    test('should detect constructor validation mutant (line 95)', () => {
+      const CronMinute = require('../src/fields/CronMinute').CronMinute;
+      
+      // Real code: constructor should validate that values is an array
+      // Mutant: might skip validation if it uses {}
+      expect(() => {
+        // @ts-ignore - intentional invalid input to test validation
+        new CronMinute({} as any);
+      }).toThrow('CronMinute Validation error, values is not an array');
+    });
+
+    // Test to kill StringLiteral mutant at line 106: "Stryker was here!"
+    test('should detect constructor validation mutant (line 106)', () => {
+      const CronMinute = require('../src/fields/CronMinute').CronMinute;
+      
+      // Real code: constructor should validate that values contains no values
+      // Mutant: might use hardcoded "Stryker was here!" instead of checking values.length
+      expect(() => {
+        new CronMinute([]);
+      }).toThrow('CronMinute Validation error, values contains no values');
+    });
+
+    // Test to kill StringLiteral mutant at line 111: ""
+    test('should detect constructor options mutant (line 111)', () => {
+      const CronMinute = require('../src/fields/CronMinute').CronMinute;
+      
+      // Real code: should use options.rawValue ?? ''
+      // Mutant: might use hardcoded "" instead of ?? ''
+      const field = new CronMinute([1, 2, 3], { rawValue: '1,2,3' });
+      expect(field.options.rawValue).toBe('1,2,3');
+      
+      // Test with undefined rawValue
+      const field2 = new CronMinute([1, 2, 3], { rawValue: undefined });
+      expect(field2.options.rawValue).toBe('');
+    });
+
+    // Test to kill ArithmeticOperator mutant at line 197: values.length + 1
+    test('should detect findNearestValueInList mutant (line 197)', () => {
+      const values = [1, 3, 5, 7, 9];
+      const currentValue = 4;
+      
+      // Real code: should find values[i] < currentValue
+      // Mutant: might use values.length + 1 instead of proper comparison
+      const result = CronField.findNearestValueInList(values, currentValue, true);
+      expect(result).toBe(3);
+      
+      // Test with different values to ensure the mutant would fail
+      const result2 = CronField.findNearestValueInList([10, 20, 30], 15, true);
+      expect(result2).toBe(10);
+    });
+
+    // Test to kill EqualityOperator mutant at line 203: i <= values.length
+    test('should detect findNearestValueInList mutant (line 203)', () => {
+      const values = [2, 4, 6, 8, 10];
+      const currentValue = 5;
+      
+      // Real code: should find values[i] > currentValue
+      // Mutant: might use i <= values.length instead of proper comparison
+      const result = CronField.findNearestValueInList(values, currentValue, false);
+      expect(result).toBe(6);
+      
+      // Test with different values to ensure the mutant would fail
+      const result2 = CronField.findNearestValueInList([1, 2, 3], 0, false);
+      expect(result2).toBe(1);
     });
   });
 });

@@ -9,9 +9,11 @@ import { spawn, execFile } from 'child_process'
 import {promisify} from 'util'; const execFileAsync=promisify(execFile);
 
 // Constants
-const SURVIVORS_FILE = 'runs/baseline-2026-12-20/survivors.json'
+const SURVIVORS_FILE = process.env.SURVIVORS_FILE || 'runs/baseline-2026-12-20/survivors.json'
 const SKIPPED_MUTANTS = new Set([1734, 1738, 1740])
-const BATCH_SIZE = 6
+const BATCH_SIZE = parseInt(process.env.BATCH_SIZE || '6')
+const TEST_FILE = process.env.TEST_FILE || 'mutant-kills.test.ts'
+
 const DEFAULT_RUN_DIR = 'runs/night-2026-12-20'
 
 // Helper functions
@@ -140,7 +142,7 @@ async function executeBatchReal(batch) {
     
     // Write prompt file
     const promptFile = path.join(promptsDir, `${batch.batchId}.txt`)
-    const promptContent = `APPEND tests to packages/target/tests/mutant-kills.test.ts killing these mutants.\nPass on real code, fail under each mutant. ONLY edit that one file.\nONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills.test.ts --runInBand.\nDo NOT run stryker, mutation testing, full suite, or coverage. No snapshots. Finish quickly.\n` + 
+    const promptContent = `APPEND tests to packages/target/tests/${TEST_FILE} killing these mutants.\nPass on real code, fail under each mutant. ONLY edit that one file.\nONLY run: cd packages/target && TZ=UTC npx jest tests/${TEST_FILE} --runInBand.\nDo NOT run stryker, mutation testing, full suite, or coverage. No snapshots. Finish quickly.\n` + 
       batch.mutants.map(mutant => 
         `${mutant.file},${mutant.location.start.line},${mutant.mutator},${mutant.replacement},${mutant.id}`
       ).join('\n')
@@ -200,7 +202,7 @@ async function executeBatchReal(batch) {
     
     // On execution failure/timeout/rejection, checkout test file before returning {ok:false}
     if (!executionResult || !executionResult.ok) {
-      await execFileAsync('git', ['checkout', '--', 'packages/target/tests/mutant-kills.test.ts']);
+      await execFileAsync('git', ['checkout', '--', `packages/target/tests/${TEST_FILE}`]);
     }
     
     return executionResult;
@@ -229,7 +231,7 @@ async function verifyBatchReal(batch, executionResult) {
     
     try {
       await new Promise((resolve, reject) => {
-        const jestProcess = execFile('npx', ['jest', 'tests/mutant-kills.test.ts', '--timeout=300'], {
+        const jestProcess = execFile('npx', ['jest', `tests/${TEST_FILE}`, '--timeout=300'], {
           cwd: 'packages/target',
           env,
           stdio: 'inherit'
@@ -250,7 +252,7 @@ async function verifyBatchReal(batch, executionResult) {
       console.log(`❌ Mutant-kills test failed for batch ${batch.batchId}`)
       // Checkout the test file and return failure
       await new Promise((resolve, reject) => {
-        const checkoutProcess = execFile('git', ['checkout', '--', 'packages/target/tests/mutant-kills.test.ts'], {
+        const checkoutProcess = execFile('git', ['checkout', '--', `packages/target/tests/${TEST_FILE}`], {
           stdio: 'inherit'
         })
         checkoutProcess.on('close', resolve)
@@ -285,7 +287,7 @@ async function verifyBatchReal(batch, executionResult) {
       console.log(`❌ Full test suite failed for batch ${batch.batchId}`)
       // Checkout the test file before returning failure
       await new Promise((resolve, reject) => {
-        const checkoutProcess = execFile('git', ['checkout', '--', 'packages/target/tests/mutant-kills.test.ts'], {
+        const checkoutProcess = execFile('git', ['checkout', '--', `packages/target/tests/${TEST_FILE}`], {
           stdio: 'inherit'
         })
         checkoutProcess.on('close', resolve)
@@ -299,7 +301,7 @@ async function verifyBatchReal(batch, executionResult) {
     
     // Commit the mutant-kills test file
     await new Promise((resolve, reject) => {
-      const addProcess = execFile('git', ['add', 'packages/target/tests/mutant-kills.test.ts'], {
+      const addProcess = execFile('git', ['add', `packages/target/tests/${TEST_FILE}`], {
         stdio: 'inherit'
       })
       addProcess.on('close', resolve)

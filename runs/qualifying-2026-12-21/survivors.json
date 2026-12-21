@@ -1,0 +1,2110 @@
+[
+ {
+  "file": "src/CronDate.ts",
+  "id": "42",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 41,
+    "line": 64
+   },
+   "start": {
+    "column": 9,
+    "line": 64
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "44",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 41,
+    "line": 64
+   },
+   "start": {
+    "column": 15,
+    "line": 64
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "45",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 41,
+    "line": 64
+   },
+   "start": {
+    "column": 15,
+    "line": 64
+   }
+  },
+  "replacement": "tz === this.#date.zoneName"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "46",
+  "mutator": "BlockStatement",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 6,
+    "line": 66
+   },
+   "start": {
+    "column": 43,
+    "line": 64
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "155",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 19,
+    "line": 368
+   },
+   "start": {
+    "column": 9,
+    "line": 368
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "156",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 19,
+    "line": 368
+   },
+   "start": {
+    "column": 9,
+    "line": 368
+   }
+  },
+  "replacement": "shift < 0"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "209",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 35,
+    "line": 500
+   },
+   "start": {
+    "column": 9,
+    "line": 500
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "257",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 20,
+    "line": 611
+   },
+   "start": {
+    "column": 9,
+    "line": 611
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "260",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 91,
+    "line": 613
+   },
+   "start": {
+    "column": 17,
+    "line": 613
+   }
+  },
+  "replacement": "DAYS_IN_MONTH[month - 1] + (CronDate.#isLeapYear(this.#date.year) ? 0 : 1)"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "261",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 40,
+    "line": 613
+   },
+   "start": {
+    "column": 31,
+    "line": 613
+   }
+  },
+  "replacement": "month + 1"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "287",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 54,
+    "line": 635
+   },
+   "start": {
+    "column": 36,
+    "line": 635
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "289",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 77,
+    "line": 635
+   },
+   "start": {
+    "column": 58,
+    "line": 635
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "290",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 77,
+    "line": 635
+   },
+   "start": {
+    "column": 58,
+    "line": 635
+   }
+  },
+  "replacement": "this.getHours() >= 0"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "301",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 70,
+    "line": 652
+   },
+   "start": {
+    "column": 9,
+    "line": 652
+   }
+  },
+  "replacement": "op === DateMathOp.Add || this.getUTCOffset() > previousOffset"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "302",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 30,
+    "line": 652
+   },
+   "start": {
+    "column": 9,
+    "line": 652
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "304",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 70,
+    "line": 652
+   },
+   "start": {
+    "column": 34,
+    "line": 652
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "305",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 70,
+    "line": 652
+   },
+   "start": {
+    "column": 34,
+    "line": 652
+   }
+  },
+  "replacement": "this.getUTCOffset() >= previousOffset"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "307",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 86,
+    "line": 652
+   },
+   "start": {
+    "column": 74,
+    "line": 652
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronDate.ts",
+  "id": "311",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 29,
+    "line": 653
+   },
+   "start": {
+    "column": 11,
+    "line": 653
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "336",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 30,
+    "line": 42
+   },
+   "start": {
+    "column": 25,
+    "line": 42
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "345",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 33,
+    "line": 57
+   },
+   "start": {
+    "column": 9,
+    "line": 57
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "353",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 83,
+    "line": 59
+   },
+   "start": {
+    "column": 30,
+    "line": 59
+   }
+  },
+  "replacement": "tempCurrentDate.getTime() <= this.#startDate.getTime()"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "360",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 86,
+    "line": 61
+   },
+   "start": {
+    "column": 35,
+    "line": 61
+   }
+  },
+  "replacement": "tempCurrentDate.getTime() >= this.#endDate.getTime()"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "375",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 46,
+    "line": 113
+   },
+   "start": {
+    "column": 29,
+    "line": 113
+   }
+  },
+  "replacement": "values.length + 1"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "378",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 75,
+    "line": 129
+   },
+   "start": {
+    "column": 49,
+    "line": 129
+   }
+  },
+  "replacement": "currentDate.getMonth() - 1"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "380",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 42,
+    "line": 130
+   },
+   "start": {
+    "column": 9,
+    "line": 130
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "382",
+  "mutator": "BlockStatement",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 6,
+    "line": 132
+   },
+   "start": {
+    "column": 44,
+    "line": 130
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "392",
+  "mutator": "MethodExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 64,
+    "line": 160
+   },
+   "start": {
+    "column": 5,
+    "line": 160
+   }
+  },
+  "replacement": "currentDate.setMilliseconds(this.#getMinOrMax(seconds, reverse))"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "396",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 57,
+    "line": 174
+   },
+   "start": {
+    "column": 9,
+    "line": 174
+   }
+  },
+  "replacement": "reverse || this.#checkDstTransition(currentDate)"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "420",
+  "mutator": "MethodExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 64,
+    "line": 201
+   },
+   "start": {
+    "column": 5,
+    "line": 201
+   }
+  },
+  "replacement": "currentDate.setMilliseconds(this.#getMinOrMax(seconds, reverse))"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "433",
+  "mutator": "MethodExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 93,
+    "line": 219
+   },
+   "start": {
+    "column": 62,
+    "line": 219
+   }
+  },
+  "replacement": "expression.toString()"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "466",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 19,
+    "line": 302
+   },
+   "start": {
+    "column": 9,
+    "line": 302
+   }
+  },
+  "replacement": "limit > 0"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "476",
+  "mutator": "BlockStatement",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 10,
+    "line": 308
+   },
+   "start": {
+    "column": 17,
+    "line": 306
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "485",
+  "mutator": "BlockStatement",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 10,
+    "line": 316
+   },
+   "start": {
+    "column": 17,
+    "line": 314
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "496",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 59,
+    "line": 355
+   },
+   "start": {
+    "column": 7,
+    "line": 354
+   }
+  },
+  "replacement": "!second.values.includes(<SixtyRange> dt.getSeconds()) && !minute.values.includes(<SixtyRange> dt.getMinutes())"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "555",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 63,
+    "line": 423
+   },
+   "start": {
+    "column": 9,
+    "line": 423
+   }
+  },
+  "replacement": "isDayOfMonthWildcardMatch || !isDayOfWeekWildcardMatch"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "603",
+  "mutator": "CallExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 33,
+    "line": 475
+   },
+   "start": {
+    "column": 5,
+    "line": 475
+   }
+  },
+  "replacement": ";"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "614",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 78,
+    "line": 487
+   },
+   "start": {
+    "column": 56,
+    "line": 487
+   }
+  },
+  "replacement": "nextHour + currentHour"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "616",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 32,
+    "line": 488
+   },
+   "start": {
+    "column": 23,
+    "line": 488
+   }
+  },
+  "replacement": "i <= steps"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "613",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 53,
+    "line": 487
+   },
+   "start": {
+    "column": 31,
+    "line": 487
+   }
+  },
+  "replacement": "currentHour + nextHour"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "618",
+  "mutator": "UpdateOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 37,
+    "line": 488
+   },
+   "start": {
+    "column": 34,
+    "line": 488
+   }
+  },
+  "replacement": "i--"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "629",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 58,
+    "line": 492
+   },
+   "start": {
+    "column": 13,
+    "line": 492
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "631",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 58,
+    "line": 492
+   },
+   "start": {
+    "column": 24,
+    "line": 492
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "632",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 58,
+    "line": 492
+   },
+   "start": {
+    "column": 24,
+    "line": 492
+   }
+  },
+  "replacement": "currentDate.getHours() < nextHour"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "633",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 58,
+    "line": 492
+   },
+   "start": {
+    "column": 24,
+    "line": 492
+   }
+  },
+  "replacement": "currentDate.getHours() > nextHour"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "644",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 43,
+    "line": 511
+   },
+   "start": {
+    "column": 9,
+    "line": 511
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "648",
+  "mutator": "BlockStatement",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 6,
+    "line": 513
+   },
+   "start": {
+    "column": 45,
+    "line": 511
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronExpression.ts",
+  "id": "680",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 36,
+    "line": 544
+   },
+   "start": {
+    "column": 12,
+    "line": 544
+   }
+  },
+  "replacement": "++stepCount <= LOOP_LIMIT"
+ },
+ {
+  "file": "src/fields/CronDayOfWeek.ts",
+  "id": "1638",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 46,
+    "line": 31
+   },
+   "start": {
+    "column": 12,
+    "line": 31
+   }
+  },
+  "replacement": "/^(?:[?,*\\dLH#/-]|H\\(\\d-\\d+\\))+$/"
+ },
+ {
+  "file": "src/utils/random.ts",
+  "id": "1859",
+  "mutator": "BitwiseOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 27,
+    "line": 12
+   },
+   "start": {
+    "column": 11,
+    "line": 12
+   }
+  },
+  "replacement": "2166136261 >> 0"
+ },
+ {
+  "file": "src/utils/random.ts",
+  "id": "1867",
+  "mutator": "BitwiseOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 23,
+    "line": 17
+   },
+   "start": {
+    "column": 16,
+    "line": 17
+   }
+  },
+  "replacement": "h >> 0"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1666",
+  "mutator": "StringLiteral",
+  "status": "NoCoverage",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 46
+   },
+   "start": {
+    "column": 21,
+    "line": 46
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1669",
+  "mutator": "StringLiteral",
+  "status": "NoCoverage",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 54
+   },
+   "start": {
+    "column": 21,
+    "line": 54
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1658",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 41,
+    "line": 33
+   },
+   "start": {
+    "column": 36,
+    "line": 33
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1659",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 49,
+    "line": 34
+   },
+   "start": {
+    "column": 44,
+    "line": 34
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1660",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 38,
+    "line": 36
+   },
+   "start": {
+    "column": 33,
+    "line": 36
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1661",
+  "mutator": "ArrayDeclaration",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 37
+   },
+   "start": {
+    "column": 43,
+    "line": 37
+   }
+  },
+  "replacement": "[\"Stryker was here\"]"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1663",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 87,
+    "line": 39
+   },
+   "start": {
+    "column": 85,
+    "line": 39
+   }
+  },
+  "replacement": "\"Stryker was here!\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1685",
+  "mutator": "ObjectLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 98,
+    "line": 95
+   },
+   "start": {
+    "column": 82,
+    "line": 95
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1706",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 39,
+    "line": 106
+   },
+   "start": {
+    "column": 37,
+    "line": 106
+   }
+  },
+  "replacement": "\"Stryker was here!\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1721",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 91,
+    "line": 111
+   },
+   "start": {
+    "column": 88,
+    "line": 111
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1752",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 37,
+    "line": 197
+   },
+   "start": {
+    "column": 20,
+    "line": 197
+   }
+  },
+  "replacement": "values.length + 1"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1763",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 38,
+    "line": 203
+   },
+   "start": {
+    "column": 21,
+    "line": 203
+   }
+  },
+  "replacement": "i <= values.length"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1775",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 46,
+    "line": 240
+   },
+   "start": {
+    "column": 25,
+    "line": 240
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1777",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 46,
+    "line": 240
+   },
+   "start": {
+    "column": 25,
+    "line": 240
+   }
+  },
+  "replacement": "this.chars.length >= 0"
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1780",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 80,
+    "line": 240
+   },
+   "start": {
+    "column": 78,
+    "line": 240
+   }
+  },
+  "replacement": "\"Stryker was here!\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1781",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 88,
+    "line": 240
+   },
+   "start": {
+    "column": 86,
+    "line": 240
+   }
+  },
+  "replacement": "\"Stryker was here!\""
+ },
+ {
+  "file": "src/fields/CronField.ts",
+  "id": "1790",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 59,
+    "line": 245
+   },
+   "start": {
+    "column": 42,
+    "line": 245
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "754",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 90,
+    "line": 116
+   },
+   "start": {
+    "column": 23,
+    "line": 116
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "756",
+  "mutator": "ObjectLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 68,
+    "line": 165
+   },
+   "start": {
+    "column": 38,
+    "line": 165
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "760",
+  "mutator": "ObjectLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 64,
+    "line": 169
+   },
+   "start": {
+    "column": 35,
+    "line": 169
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "807",
+  "mutator": "StringLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 51,
+    "line": 197
+   },
+   "start": {
+    "column": 48,
+    "line": 197
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "808",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 39,
+    "line": 198
+   },
+   "start": {
+    "column": 9,
+    "line": 198
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "810",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 39,
+    "line": 198
+   },
+   "start": {
+    "column": 9,
+    "line": 198
+   }
+  },
+  "replacement": "atoms.length <= defaults.length"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "818",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 65,
+    "line": 225
+   },
+   "start": {
+    "column": 9,
+    "line": 225
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "891",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 21,
+    "line": 292
+   },
+   "start": {
+    "column": 11,
+    "line": 292
+   }
+  },
+  "replacement": "min || max"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "900",
+  "mutator": "AssignmentOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 66,
+    "line": 302
+   },
+   "start": {
+    "column": 9,
+    "line": 302
+   }
+  },
+  "replacement": "count -= Math.ceil((range.max - range.min + 1) / stepNum)"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "902",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 54,
+    "line": 302
+   },
+   "start": {
+    "column": 29,
+    "line": 302
+   }
+  },
+  "replacement": "range.max - range.min - 1"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "903",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 50,
+    "line": 302
+   },
+   "start": {
+    "column": 29,
+    "line": 302
+   }
+  },
+  "replacement": "range.max + range.min"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "904",
+  "mutator": "CallExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 66,
+    "line": 303
+   },
+   "start": {
+    "column": 9,
+    "line": 303
+   }
+  },
+  "replacement": ";"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "907",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 26,
+    "line": 307
+   },
+   "start": {
+    "column": 16,
+    "line": 307
+   }
+  },
+  "replacement": "min || max"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "919",
+  "mutator": "AssignmentOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 78,
+    "line": 323
+   },
+   "start": {
+    "column": 9,
+    "line": 323
+   }
+  },
+  "replacement": "count -= Math.ceil((constraints.max - constraints.min + 1) / stepNum)"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "921",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 66,
+    "line": 323
+   },
+   "start": {
+    "column": 29,
+    "line": 323
+   }
+  },
+  "replacement": "constraints.max - constraints.min - 1"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "922",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 62,
+    "line": 323
+   },
+   "start": {
+    "column": 29,
+    "line": 323
+   }
+  },
+  "replacement": "constraints.max + constraints.min"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "923",
+  "mutator": "CallExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 66,
+    "line": 324
+   },
+   "start": {
+    "column": 9,
+    "line": 324
+   }
+  },
+  "replacement": ";"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "976",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 35,
+    "line": 414
+   },
+   "start": {
+    "column": 26,
+    "line": 414
+   }
+  },
+  "replacement": "max + min"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "986",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 66,
+    "line": 422
+   },
+   "start": {
+    "column": 58,
+    "line": 422
+   }
+  },
+  "replacement": "i < max"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1004",
+  "mutator": "EqualityOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 33,
+    "line": 442
+   },
+   "start": {
+    "column": 9,
+    "line": 442
+   }
+  },
+  "replacement": "count >= MAX_FIELD_VALUES"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1025",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 47,
+    "line": 464
+   },
+   "start": {
+    "column": 27,
+    "line": 464
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1081",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 73,
+    "line": 519
+   },
+   "start": {
+    "column": 21,
+    "line": 519
+   }
+  },
+  "replacement": "!isNaN(min) && !isNaN(max) || min >= constraints.min"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1082",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 47,
+    "line": 519
+   },
+   "start": {
+    "column": 21,
+    "line": 519
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1083",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 47,
+    "line": 519
+   },
+   "start": {
+    "column": 21,
+    "line": 519
+   }
+  },
+  "replacement": "!isNaN(min) || !isNaN(max)"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1086",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 73,
+    "line": 519
+   },
+   "start": {
+    "column": 51,
+    "line": 519
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1134",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 68,
+    "line": 552
+   },
+   "start": {
+    "column": 59,
+    "line": 552
+   }
+  },
+  "replacement": "max + min"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1155",
+  "mutator": "UnaryOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 24,
+    "line": 580
+   },
+   "start": {
+    "column": 20,
+    "line": 580
+   }
+  },
+  "replacement": "-val"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1165",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 52,
+    "line": 586
+   },
+   "start": {
+    "column": 45,
+    "line": 586
+   }
+  },
+  "replacement": "/\\d+$/"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1166",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 52,
+    "line": 586
+   },
+   "start": {
+    "column": 45,
+    "line": 586
+   }
+  },
+  "replacement": "/^\\d+/"
+ },
+ {
+  "file": "src/CronExpressionParser.ts",
+  "id": "1189",
+  "mutator": "OptionalChaining",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 72,
+    "line": 609
+   },
+   "start": {
+    "column": 60,
+    "line": 609
+   }
+  },
+  "replacement": "matches[0]"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1429",
+  "mutator": "StringLiteral",
+  "status": "NoCoverage",
+  "location": {
+   "end": {
+    "column": 46,
+    "line": 356
+   },
+   "start": {
+    "column": 23,
+    "line": 356
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1435",
+  "mutator": "StringLiteral",
+  "status": "NoCoverage",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 360
+   },
+   "start": {
+    "column": 23,
+    "line": 360
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1449",
+  "mutator": "StringLiteral",
+  "status": "NoCoverage",
+  "location": {
+   "end": {
+    "column": 51,
+    "line": 366
+   },
+   "start": {
+    "column": 27,
+    "line": 366
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1461",
+  "mutator": "StringLiteral",
+  "status": "NoCoverage",
+  "location": {
+   "end": {
+    "column": 49,
+    "line": 372
+   },
+   "start": {
+    "column": 25,
+    "line": 372
+   }
+  },
+  "replacement": "\"\""
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1290",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 27,
+    "line": 236
+   },
+   "start": {
+    "column": 9,
+    "line": 236
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1292",
+  "mutator": "BlockStatement",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 6,
+    "line": 238
+   },
+   "start": {
+    "column": 29,
+    "line": 236
+   }
+  },
+  "replacement": "{}"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1304",
+  "mutator": "LogicalOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 51,
+    "line": 252
+   },
+   "start": {
+    "column": 24,
+    "line": 252
+   }
+  },
+  "replacement": "arr[i - 1] && current.start"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1325",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 63,
+    "line": 267
+   },
+   "start": {
+    "column": 41,
+    "line": 267
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1380",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 48,
+    "line": 328
+   },
+   "start": {
+    "column": 23,
+    "line": 328
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1382",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 81,
+    "line": 328
+   },
+   "start": {
+    "column": 65,
+    "line": 328
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1386",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 91,
+    "line": 329
+   },
+   "start": {
+    "column": 26,
+    "line": 329
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1403",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 19,
+    "line": 335
+   },
+   "start": {
+    "column": 9,
+    "line": 335
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1485",
+  "mutator": "ConditionalExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 44,
+    "line": 398
+   },
+   "start": {
+    "column": 13,
+    "line": 398
+   }
+  },
+  "replacement": "true"
+ },
+ {
+  "file": "src/CronFieldCollection.ts",
+  "id": "1488",
+  "mutator": "ArithmeticOperator",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 94,
+    "line": 398
+   },
+   "start": {
+    "column": 69,
+    "line": 398
+   }
+  },
+  "replacement": "this.#month.values[0] + 1"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1539",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 65,
+    "line": 60
+   },
+   "start": {
+    "column": 41,
+    "line": 60
+   }
+  },
+  "replacement": "/^([^\\s=]+)\\s*=\\s*(.*)/"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1553",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 48,
+    "line": 65
+   },
+   "start": {
+    "column": 32,
+    "line": 65
+   }
+  },
+  "replacement": "/([\"'])(.*)\\1$/"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1554",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 48,
+    "line": 65
+   },
+   "start": {
+    "column": 32,
+    "line": 65
+   }
+  },
+  "replacement": "/^([\"'])(.*)\\1/"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1559",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 25,
+    "line": 67
+   },
+   "start": {
+    "column": 21,
+    "line": 67
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1560",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 29,
+    "line": 68
+   },
+   "start": {
+    "column": 25,
+    "line": 68
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1567",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 25,
+    "line": 80
+   },
+   "start": {
+    "column": 21,
+    "line": 80
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1568",
+  "mutator": "BooleanLiteral",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 29,
+    "line": 81
+   },
+   "start": {
+    "column": 25,
+    "line": 81
+   }
+  },
+  "replacement": "false"
+ },
+ {
+  "file": "src/CronFileParser.ts",
+  "id": "1577",
+  "mutator": "MethodExpression",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 57,
+    "line": 99
+   },
+   "start": {
+    "column": 16,
+    "line": 99
+   }
+  },
+  "replacement": "atoms"
+ },
+ {
+  "file": "src/fields/CronDayOfMonth.ts",
+  "id": "1610",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 54
+   },
+   "start": {
+    "column": 12,
+    "line": 54
+   }
+  },
+  "replacement": "/(?:[?,*\\dLH/-]|H\\(\\d+-\\d+\\))+$/"
+ },
+ {
+  "file": "src/fields/CronDayOfMonth.ts",
+  "id": "1611",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 54
+   },
+   "start": {
+    "column": 12,
+    "line": 54
+   }
+  },
+  "replacement": "/^(?:[?,*\\dLH/-]|H\\(\\d+-\\d+\\))+/"
+ },
+ {
+  "file": "src/fields/CronDayOfMonth.ts",
+  "id": "1615",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 54
+   },
+   "start": {
+    "column": 12,
+    "line": 54
+   }
+  },
+  "replacement": "/^(?:[?,*\\dLH/-]|H\\(\\d-\\d+\\))+$/"
+ },
+ {
+  "file": "src/fields/CronDayOfMonth.ts",
+  "id": "1617",
+  "mutator": "Regex",
+  "status": "Survived",
+  "location": {
+   "end": {
+    "column": 45,
+    "line": 54
+   },
+   "start": {
+    "column": 12,
+    "line": 54
+   }
+  },
+  "replacement": "/^(?:[?,*\\dLH/-]|H\\(\\d+-\\d\\))+$/"
+ }
+]

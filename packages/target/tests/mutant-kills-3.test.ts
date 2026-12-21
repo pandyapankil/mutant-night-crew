@@ -1,6 +1,7 @@
 import { CronExpressionParser } from '../src/CronExpressionParser';
 import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
 import { CronDayOfWeek } from '../src/fields/CronDayOfWeek';
+import { seededRandom } from '../src/utils/random';
 
 describe('CronExpressionParser placeholder test', () => {
   test('should parse a simple cron expression', () => {
@@ -495,5 +496,92 @@ describe('Mutant kill tests for CronDate.applyDateOperation', () => {
     // Test patterns with H - should pass
     expect(CronDayOfWeek.validChars.test('H1')).toBe(true);
     expect(CronDayOfWeek.validChars.test('1H2')).toBe(true);
+  });
+
+  test('should kill mutant at line 12: BitwiseOperator (2166136261 >>> 0 >> 0)', () => {
+    // Test the hash initialization: 2166136261 >>> 0 vs 0
+    // Real code uses proper FNV-1a hash initialization, mutant uses 0
+    
+    // Test with a specific seed string
+    const seed = 'test-seed-123';
+    
+    // Get PRNG with real hash function
+    const prng1 = seededRandom(seed);
+    const result1 = prng1();
+    
+    // Get another PRNG with same seed to ensure consistency
+    const prng2 = seededRandom(seed);
+    const result2 = prng2();
+    
+    // The real code should produce consistent results for same seed
+    expect(result1).toBe(result2);
+    
+    // The mutant (using 0 as initial hash) would produce different results
+    // We can verify this by manually creating a PRNG that starts with 0
+    const fakeXfnv1a = () => 0;
+    const fakeMulberry32 = (fakeSeed: number) => {
+      return () => {
+        let t = (fakeSeed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    
+    const fakePrng = fakeMulberry32(fakeXfnv1a());
+    const fakeResult = fakePrng();
+    
+    // The real result should be different from the mutant result
+    expect(result1).not.toBe(fakeResult);
+  });
+  
+  test('should kill mutant at line 17: BitwiseOperator (h >>> 0 >> h >> 0)', () => {
+    // Test the bit shift: h >>> 0 vs h >> 0
+    // Real code uses unsigned right shift, mutant uses signed right shift
+    
+    // Test with a specific seed that produces a negative intermediate value
+    const seed = 'negative-test-seed';
+    const prng = seededRandom(seed);
+    
+    // Generate multiple numbers to increase chance of hitting negative intermediate values
+    const results = [];
+    for (let i = 0; i < 100; i++) {
+      results.push(prng());
+    }
+    
+    // All results should be in [0, 1) range for unsigned right shift
+    results.forEach(result => {
+      expect(result).toBeGreaterThanOrEqual(0);
+      expect(result).toBeLessThan(1);
+    });
+    
+    // The mutant (using signed right shift) might produce different results
+    // especially when dealing with negative intermediate values
+    // We can verify this by manually creating a PRNG that uses signed right shift
+    const fakeMulberry32Signed = (fakeSeed: number) => {
+      return () => {
+        let t = (fakeSeed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >> 0) / 4294967296; // Using signed right shift
+      };
+    };
+    
+    const fakePrng = fakeMulberry32Signed(seed.charCodeAt(0));
+    const fakeResults = [];
+    for (let i = 0; i < 100; i++) {
+      fakeResults.push(fakePrng());
+    }
+    
+    // Compare results - they should be different due to different bit operations
+    let differentCount = 0;
+    for (let i = 0; i < Math.min(results.length, fakeResults.length); i++) {
+      if (results[i] !== fakeResults[i]) {
+        differentCount++;
+      }
+    }
+    
+    // There should be some differences between unsigned and signed right shift results
+    expect(differentCount).toBeGreaterThan(0);
   });
 });

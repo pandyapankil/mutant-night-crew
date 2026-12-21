@@ -1,20 +1,17 @@
-name: Night Run (unattended)
+name: Night Run (chained)
 on:
   workflow_dispatch:
     inputs:
       max_batches:
         description: 'Max batches (0 = all)'
         default: '0'
-      run_dir:
-        description: 'Run directory'
-        default: 'runs/actions-2026-12-21'
 permissions:
   contents: write
 concurrency:
   group: night-run
   cancel-in-progress: false
 jobs:
-  night:
+  leg1:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -64,11 +61,92 @@ jobs:
       - name: Run crew unattended
         env:
           TIRION_BIN: /home/runner/.local/bin/tirion
-          RUN_DIR: ${{ inputs.run_dir }}
+          RUN_DIR: runs/actions-chained-2026-12-21/leg1
           SURVIVORS_FILE: runs/qualifying-clean-2026-12-21/survivors.json
           BATCH_SIZE: '6'
           TEST_FILE: mutant-kills-3.test.ts
           MAX_BATCHES: ${{ inputs.max_batches }}
+        run: |
+          export TIRION_HOME="$RUNNER_TEMP/tirion-home"
+          git config user.name "Mutant Night Crew (Actions)"
+          git config user.email "crew@mutant-night-crew.invalid"
+          mkdir -p "$RUN_DIR"
+          node scripts/night-run.mjs 2>&1 | tee -a "$RUN_DIR/run.log"
+      - name: Push run log
+        if: always()
+        run: |
+          git config user.name "Mutant Night Crew (Actions)"
+          git config user.email "crew@mutant-night-crew.invalid"
+          git add -A runs packages/target/tests
+          git diff --cached --quiet || git commit -m "Night run log (Actions)"
+          git push || true
+  leg2:
+    needs: leg1
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Tirion
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -- --no-app --no-shell-update || curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/tirion" --version
+      - name: Configure Tirion GLM
+        env:
+          GLM_API_KEY: ${{ secrets.GLM_API_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/tirion-home/config"
+          cat > "$RUNNER_TEMP/tirion-home/config/user-settings.toml" <<'TOML'
+          schema_version = 1
+          [telemetry]
+          enabled = false
+          [model_profiles.glm-build]
+          provider_profile = "glm"
+          base_model = "glm-4.5-flash"
+          [model_profiles.glm-utility]
+          provider_profile = "glm"
+          base_model = "glm-4.5-flash"
+          [roles]
+          build = "glm-build"
+          plan = "glm-build"
+          ask = "glm-utility"
+          orchestrate = "glm-build"
+          freehand = "glm-build"
+          utility = "glm-utility"
+          [provider_profiles.glm]
+          service = "openai_compatible"
+          base_url = "https://api.z.ai/api/paas/v4"
+          default_build_base_model = "glm-4.5-flash"
+          default_utility_base_model = "glm-4.5-flash"
+          TOML
+          printf %s "$GLM_API_KEY" | TIRION_HOME="$RUNNER_TEMP/tirion-home" "$HOME/.local/bin/tirion" auth set glm
+          TIRION_HOME="$RUNNER_TEMP/tirion-home" "$HOME/.local/bin/tirion" auth status || true
+      - name: Fresh scan
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          cd packages/target
+          npx stryker run || true
+      - name: Extract survivors
+        run: |
+          mkdir -p runs/actions-chained-2026-12-21/leg2
+          node scripts/extract-survivors.mjs packages/target/reports/mutation/mutation.json runs/actions-chained-2026-12-21/leg2/survivors.json
+      - name: Run crew
+        env:
+          TIRION_BIN: /home/runner/.local/bin/tirion
+          RUN_DIR: runs/actions-chained-2026-12-21/leg2
+          SURVIVORS_FILE: runs/actions-chained-2026-12-21/leg2/survivors.json
+          BATCH_SIZE: '6'
+          TEST_FILE: mutant-kills-4.test.ts
+          MAX_BATCHES: '0'
         run: |
           export TIRION_HOME="$RUNNER_TEMP/tirion-home"
           git config user.name "Mutant Night Crew (Actions)"

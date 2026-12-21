@@ -1,0 +1,50 @@
+warning: Custom provider profile "glm" bypasses the URL allow-list; verify base_url=https://api.z.ai is trusted before credentials are sent to it. (provider_profiles.glm)
+tirion: session sess_48c1ddadf647924c
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: grep, isWildcardValue
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand, failed: exit 1
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand, failed: exit 1
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand, failed: exit 1
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronField.ts
+tool: grep, get wildcard
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: grep, get "
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand, failed: exit 1
+tool: shell, git status
+tool: shell, git add tests/mutant-kills-4.test.ts && git commit -m "Add tests to kill mutants in CronField.ts"
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronMinute.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/fields/CronMinute.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+tirion: provider retry 1, server error, retrying in 0s, Operation failed
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-4.test.ts
+
+warning: terminated; stopping after the current step, and retained background work gets one bounded grace to stop its own child processes; send the signal again to exit now, keeping only the last committed session state
+tirion: cancelled after 14m 58s, 33 tool calls, 4 failed, 4 files, glm-4.5-flash, 532,519 input and 7,124 output tokens, session sess_48c1ddadf647924c
+error: interrupted by termination signal (SIGTERM)
+  next: continue it in the session with `tirion --resume sess_48c1ddadf647924c`

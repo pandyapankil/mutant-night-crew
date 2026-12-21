@@ -1,0 +1,5 @@
+APPEND tests to packages/target/tests/mutant-kills-4.test.ts killing these mutants.
+Pass on real code, fail under each mutant. ONLY edit that one file.
+ONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills-4.test.ts --runInBand.
+Do NOT run stryker, mutation testing, full suite, coverage, or tsc. No snapshots. Finish quickly.
+src/fields/CronDayOfWeek.ts,31,Regex,/^(?:[?,*\dLH#/-]|H\(\d-\d+\))+$/,1638

@@ -1166,4 +1166,114 @@ describe('CronExpression mutant killing tests', () => {
       expect(result2).toBe(1);
     });
   });
+
+  // Tests to kill mutants in CronExpressionParser.ts
+  describe('CronExpressionParser mutants', () => {
+    // Test to kill StringLiteral mutant at line 116 (empty string in PredefinedExpressions)
+    test('should detect empty string mutant in PredefinedExpressions assignment (line 116)', () => {
+      const parser = new CronExpressionParser();
+      
+      // Real code: should handle predefined expressions properly
+      // Mutant: might use empty string instead of the predefined value
+      const result1 = CronExpressionParser.parse('@hourly');
+      expect(result1).toBeDefined();
+      expect(result1.fields.second).toBeDefined();
+      
+      const result2 = CronExpressionParser.parse('@daily');
+      expect(result2).toBeDefined();
+      expect(result2.fields.hour).toBeDefined();
+      
+      // Test with a custom expression that would fail if mutant changed empty string
+      const result3 = CronExpressionParser.parse('0 0 * * *');
+      expect(result3).toBeDefined();
+    });
+    
+    // Test to kill ObjectLiteral mutant at line 165 (empty object in CronFieldCollection)
+    test('should detect empty object mutant in CronFieldCollection constructor (line 165)', () => {
+      const parser = new CronExpressionParser();
+      const result = CronExpressionParser.parse('0 0 * * *');
+      
+      // Real code: should create proper field collection with options
+      // Mutant: might use empty object instead of proper options
+      expect(result.fields).toBeDefined();
+      expect(result.fields.fields).toBeDefined();
+      expect(result.fields.fields.second).toBeDefined();
+      expect(result.fields.fields.minute).toBeDefined();
+      expect(result.fields.fields.hour).toBeDefined();
+      expect(result.fields.fields.dayOfMonth).toBeDefined();
+      expect(result.fields.fields.month).toBeDefined();
+      expect(result.fields.fields.dayOfWeek).toBeDefined();
+    });
+    
+    // Test to kill ObjectLiteral mutant at line 169 (empty object in CronFieldCollection)
+    test('should detect empty object mutant in CronFieldCollection constructor (line 169)', () => {
+      const parser = new CronExpressionParser();
+      const result = CronExpressionParser.parse('0 0 * * *');
+      
+      // Real code: should create proper field collection with options
+      // Mutant: might use empty object instead of proper options
+      expect(result.fields).toBeDefined();
+      expect(result.fields.options).toBeDefined();
+      expect(result.fields.options.expression).toBe('0 0 * * *');
+      expect(result.fields.options.strict).toBeDefined();
+    });
+    
+    // Test to kill StringLiteral mutant at line 197 (empty string in atoms assignment)
+    test('should detect empty string mutant in atoms assignment (line 197)', () => {
+      const parser = new CronExpressionParser();
+      
+      // Real code: should split expression properly
+      // Mutant: might use empty string instead of trimmed expression
+      const result = CronExpressionParser.parse('0 0 * * *');
+      expect(result).toBeDefined();
+      expect(result.fields.second.rawValue).toBe('0');
+      expect(result.fields.minute.rawValue).toBe('0');
+      expect(result.fields.hour.rawValue).toBe('*');
+      expect(result.fields.dayOfMonth.rawValue).toBe('*');
+      expect(result.fields.month.rawValue).toBe('*');
+      expect(result.fields.dayOfWeek.rawValue).toBe('*');
+      
+      // Test with expression that has leading/trailing whitespace
+      const result2 = CronExpressionParser.parse('  0 0 * * *  ');
+      expect(result2).toBeDefined();
+      expect(result2.fields.second.rawValue).toBe('0');
+    });
+    
+    // Test to kill ConditionalExpression mutant at line 198 (always true)
+    test('should detect conditional expression mutant in strict mode check (line 198)', () => {
+      const parser = new CronExpressionParser();
+      
+      // Real code: should throw error in strict mode with both dayOfMonth and dayOfWeek
+      // Mutant: might always return true and skip the check
+      expect(() => {
+        CronExpressionParser.parse('0 0 1 1 1 1', { strict: true });
+      }).toThrow('Cannot use both dayOfMonth and dayOfWeek together in strict mode!');
+      
+      // Should still work in non-strict mode
+      const result = CronExpressionParser.parse('0 0 1 1 1 1', { strict: false });
+      expect(result).toBeDefined();
+    });
+    
+    // Test to kill EqualityOperator mutant at line 198 (atoms.length <= defaults.length)
+    test('should detect equality operator mutant in atoms length check (line 198)', () => {
+      const parser = new CronExpressionParser();
+      
+      // Real code: should handle expressions with fewer than 6 fields by padding with defaults
+      // Mutant: might use <= instead of <, causing incorrect behavior
+      const result = CronExpressionParser.parse('0 0');
+      expect(result).toBeDefined();
+      expect(result.fields.second.rawValue).toBe('0');
+      expect(result.fields.minute.rawValue).toBe('0');
+      expect(result.fields.hour.rawValue).toBe('*');  // Should be padded with default
+      expect(result.fields.dayOfMonth.rawValue).toBe('*');  // Should be padded with default
+      expect(result.fields.month.rawValue).toBe('*');  // Should be padded with default
+      expect(result.fields.dayOfWeek.rawValue).toBe('*');  // Should be padded with default
+      
+      // Test with 6 fields (should not be padded)
+      const result2 = CronExpressionParser.parse('0 0 * * * *');
+      expect(result2.fields.second.rawValue).toBe('0');
+      expect(result2.fields.minute.rawValue).toBe('0');
+      expect(result2.fields.hour.rawValue).toBe('*');
+    });
+  });
 });

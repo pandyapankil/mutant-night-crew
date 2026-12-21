@@ -49,4 +49,114 @@ describe('CronDate timezone behavior', () => {
     expect(easternOffset).not.toBe(pacificOffset);
     expect(easternOffset).toBeGreaterThan(pacificOffset); // Eastern should be ahead of Pacific
   });
+
+  describe('Mutant killing tests', () => {
+    // Mutant 1: src/CronDate.ts,40,BlockStatement,{},46 - Remove default DateTime.local() assignment
+    test('should default to current local time when no timestamp provided', () => {
+      // This should pass with real code but fail if the block is removed (this.#date would be undefined)
+      const cronDate = new CronDate();
+      expect(cronDate).toBeDefined();
+      expect(cronDate.getFullYear()).toBeGreaterThan(2020); // Should be a reasonable recent year
+      expect(cronDate.getMonth()).toBeGreaterThanOrEqual(0); // Month should be valid (0-11)
+      expect(cronDate.getDate()).toBeGreaterThan(0); // Day should be valid (1-31)
+      
+      // Critical test: if the mutant removes the assignment, this would throw an error
+      expect(() => cronDate.getTime()).not.toThrow();
+      
+      // Test that the date is actually set (not undefined)
+      expect(cronDate.getTime()).toBeGreaterThan(0);
+      expect(cronDate.toISOString()).not.toBeNull();
+    });
+    
+    // Test specifically for the case where no timestamp is provided
+    test('should handle undefined timestamp without throwing', () => {
+      // This should pass with real code but fail if the mutant removes the assignment
+      expect(() => {
+        const date1 = new CronDate(); // no timestamp
+        const date2 = new CronDate(undefined); // explicit undefined
+        
+        // All should be valid dates
+        expect(date1.getTime()).toBeGreaterThan(0);
+        expect(date2.getTime()).toBeGreaterThan(0);
+      }).not.toThrow();
+    });
+
+    // Mutant 2: src/CronDate.ts,368,ConditionalExpression,false,155 - Replace conditional with false
+    test('getRepeatedTimeShift should return 0 when shift is non-positive', () => {
+      // Create a date in a timezone with DST that ended recently
+      const date = new CronDate('2023-11-05T02:30:00.000', 'America/New_York');
+      
+      // This should return 0 because shift <= 0 or the second condition is true
+      // With the mutant (conditional replaced with false), it would return the actual shift value
+      const shift = date.getRepeatedTimeShift();
+      expect(shift).toBe(0);
+      
+      // Additional test: ensure we're in a scenario where the conditional should be true
+      // With the mutant (conditional = false), this would return shift instead of 0
+      const date2 = new CronDate('2023-03-12T02:30:00.000', 'America/New_York'); // DST start
+      const shift2 = date2.getRepeatedTimeShift();
+      expect(shift2).toBe(0);
+    });
+
+    // Mutant 3: src/CronDate.ts,368,EqualityOperator,shift < 0,156 - Change shift <= 0 to shift < 0
+    test('getRepeatedTimeShift should return 0 when shift is exactly 0', () => {
+      // Create a scenario where shift would be exactly 0
+      // The original code returns 0 due to shift <= 0
+      // The mutant (shift < 0) would skip this condition and check the second part
+      
+      // Use a UTC date where there's no DST change
+      const date = new CronDate('2023-01-01T00:00:00.000', 'UTC');
+      
+      // This should return 0 because shift <= 0 (shift is 0 in UTC)
+      const shift = date.getRepeatedTimeShift();
+      expect(shift).toBe(0);
+      
+      // Test with a timezone that has no DST at this time
+      const date2 = new CronDate('2023-06-01T12:00:00.000', 'America/New_York');
+      const shift2 = date2.getRepeatedTimeShift();
+      expect(shift2).toBe(0);
+      
+      // The key test: create a scenario where shift would be 0
+      // With the mutant, this might not return 0 because shift < 0 is false
+      const date3 = new CronDate('2023-03-12T00:00:00.000', 'America/New_York'); // Near DST start
+      const shift3 = date3.getRepeatedTimeShift();
+      expect(shift3).toBe(0);
+    });
+    
+    // Mutant 2: src/CronDate.ts,368,ConditionalExpression,false,155 - Replace conditional with false
+    test('getRepeatedTimeShift should return 0 when conditions are met', () => {
+      // Test with a date that should return 0 due to shift <= 0
+      const date1 = new CronDate('2023-01-01T00:00:00.000', 'UTC');
+      const shift1 = date1.getRepeatedTimeShift();
+      expect(shift1).toBe(0);
+      
+      // Test with a date that should return 0 due to the second condition
+      const date2 = new CronDate('2023-03-12T02:30:00.000', 'America/New_York'); // DST start
+      const shift2 = date2.getRepeatedTimeShift();
+      expect(shift2).toBe(0);
+      
+      // Test with a date that should return 0 due to DST end
+      const date3 = new CronDate('2023-11-05T02:30:00.000', 'America/New_York'); // DST end
+      const shift3 = date3.getRepeatedTimeShift();
+      expect(shift3).toBe(0);
+    });
+    
+    // Mutant 3: src/CronDate.ts,368,EqualityOperator,shift < 0,156 - Change shift <= 0 to shift < 0
+    test('getRepeatedTimeShift should return 0 when shift is exactly 0', () => {
+      // Test with a UTC date where shift would be 0
+      const date1 = new CronDate('2023-01-01T00:00:00.000', 'UTC');
+      const shift1 = date1.getRepeatedTimeShift();
+      expect(shift1).toBe(0);
+      
+      // Test with a date in a timezone without DST
+      const date2 = new CronDate('2023-06-01T12:00:00.000', 'America/New_York');
+      const shift2 = date2.getRepeatedTimeShift();
+      expect(shift2).toBe(0);
+      
+      // Test with a date near a DST transition where shift might be 0
+      const date3 = new CronDate('2023-03-12T00:00:00.000', 'America/New_York');
+      const shift3 = date3.getRepeatedTimeShift();
+      expect(shift3).toBe(0);
+    });
+  });
 });

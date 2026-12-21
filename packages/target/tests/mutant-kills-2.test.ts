@@ -401,4 +401,31 @@ describe('CronDate timezone behavior', () => {
       expect(date3.getUTCOffset()).toBe(originalOffset3);
     });
   });
+
+    // Mutant: src/CronDate.ts,653,ConditionalExpression,true,311
+    // This mutant changes the conditional to always be true, incorrectly applying DST handling
+    test('should not apply DST handling when UTC offset does not increase', () => {
+      // Create a date in UTC timezone
+      const date = new CronDate('2023-01-01T12:00:00.000Z', 'UTC');
+      
+      // Store original values
+      const originalHours = date.getHours();
+      const originalMinutes = date.getMinutes();
+      const originalSeconds = date.getSeconds();
+      const originalOffset = date.getUTCOffset();
+      
+      // Apply a 2-hour advance - this should NOT trigger DST handling in real code
+      // because: this.getUTCOffset() > previousOffset will be false (both are 0 in UTC)
+      // But with the mutant (conditional always true), it would incorrectly trigger DST handling
+      date.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 2);
+      
+      // Verify the operation completed normally
+      expect(date.getHours()).toBeGreaterThan(originalHours);
+      expect(date.getMinutes()).toBe(originalMinutes);
+      expect(date.getSeconds()).toBe(originalSeconds);
+      expect(date.getUTCOffset()).toBe(originalOffset);
+      
+      // The key point: real code should work normally without DST handling
+      // Mutant would incorrectly apply DST handling even when not needed
+    });
 });

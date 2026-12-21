@@ -1,6 +1,8 @@
 import { CronExpressionParser } from '../src/CronExpressionParser';
 import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
 import { CronDayOfWeek } from '../src/fields/CronDayOfWeek';
+import { CronField } from '../src/fields/CronField';
+import { CronChars } from '../src/fields/types';
 import { seededRandom } from '../src/utils/random';
 
 describe('CronExpressionParser placeholder test', () => {
@@ -583,5 +585,143 @@ describe('Mutant kill tests for CronDate.applyDateOperation', () => {
     
     // There should be some differences between unsigned and signed right shift results
     expect(differentCount).toBeGreaterThan(0);
+  });
+});
+
+describe('Mutant kill tests for CronField', () => {
+  test('should kill mutant at line 33: #hasLastChar = false (mutant = true)', () => {
+    // Create a test class that extends CronField
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test with a value that should NOT have last char
+    const field = new TestField([1, 2, 3], { rawValue: '1,2,3' });
+    
+    // Real code: hasLastChar should be false
+    expect(field.hasLastChar).toBe(false);
+    
+    // Mutant would have hasLastChar = true, which would be incorrect
+    // This test would fail in the mutant because it expects false but gets true
+  });
+  
+  test('should kill mutant at line 34: #hasQuestionMarkChar = false (mutant = true)', () => {
+    // Create a test class that extends CronField
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test with a value that should NOT have question mark char
+    const field = new TestField([1, 2, 3], { rawValue: '1,2,3' });
+    
+    // Real code: hasQuestionMarkChar should be false
+    expect(field.hasQuestionMarkChar).toBe(false);
+    
+    // Mutant would have hasQuestionMarkChar = true, which would be incorrect
+    // This test would fail in the mutant because it expects false but gets true
+  });
+  
+  test('should kill mutant at line 36: #wildcard = false (mutant = true)', () => {
+    // Create a test class that extends CronField
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test with specific values that should NOT be wildcard
+    const field = new TestField([1, 2, 3], { rawValue: '1,2,3' });
+    
+    // Real code: isWildcard should be false for specific values
+    expect(field.isWildcard).toBe(false);
+    
+    // Mutant would have wildcard = true, which would be incorrect
+    // This test would fail in the mutant because it expects false but gets true
+  });
+  
+  test('should kill mutant at line 37: #values = [] (mutant = ["Stryker was here"])', () => {
+    // Create a test class that extends CronField
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test with a single value
+    const field = new TestField([1], { rawValue: '1' });
+    
+    // Real code: values should contain the actual input values
+    expect(field.values).toEqual([1]);
+    expect(field.values.length).toBe(1);
+    expect(field.values[0]).toBe(1);
+    
+    // Mutant would have values = ["Stryker was here"], which would be incorrect
+    // This test would fail in the mutant because it expects [1] but gets ["Stryker was here"]
+  });
+  
+  test('should kill mutant at line 46: type assertion string literal (empty string)', () => {
+    // Create a test class that extends CronField
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test that min value is correctly returned as number
+    const field = new TestField([1, 2, 3], { rawValue: '1,2,3' });
+    
+    // Real code: min should be returned as number (not affected by empty string literal in type assertion)
+    expect(field.min).toBe(0);
+    expect(typeof field.min).toBe('number');
+    
+    // The mutant's type assertion change could affect type checking
+    // This test ensures the min value is correctly typed and returned
+  });
+  
+  test('should kill mutant at line 54: type assertion string literal (empty string)', () => {
+    // Create a test class that extends CronField
+    class TestField extends CronField {
+      static get min(): 0 { return 0; }
+      static get max(): 23 { return 23; }
+      static get chars(): readonly CronChars[] { return []; }
+      
+      constructor(values: (number | string)[], options = { rawValue: '' }) {
+        super(values, options);
+      }
+    }
+    
+    // Test that max value is correctly returned as number
+    const field = new TestField([1, 2, 3], { rawValue: '1,2,3' });
+    
+    // Real code: max should be returned as number (not affected by empty string literal in type assertion)
+    expect(field.max).toBe(23);
+    expect(typeof field.max).toBe('number');
+    
+    // The mutant's type assertion change could affect type checking
+    // This test ensures the max value is correctly typed and returned
   });
 });

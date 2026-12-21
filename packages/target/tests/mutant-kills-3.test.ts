@@ -1379,5 +1379,65 @@ describe('Mutant kill tests for CronFieldCollection', () => {
       cleanupTempFile(tempPath);
     });
   });
+
+  describe('CronDayOfMonth mutant kill tests', () => {
+    test('should kill mutant at line 54: missing ^ anchor', () => {
+      // Test with a valid day of month expression that should be rejected by mutant without ^
+      // The mutant /(?:[?,*\dLH/-]|H\(\d+-\d+\))+$$/ would match strings that don't start at beginning
+      
+      // This should pass with real code (has ^ anchor) but fail with mutant (missing ^)
+      expect(CronDayOfMonth.validChars.test('15')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('H(1-31)')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('1,15,30')).toBe(true);
+      
+      // Test that mutant would accept invalid strings that don't start at beginning
+      // These should fail with real code (requires ^) but pass with mutant
+      expect(CronDayOfMonth.validChars.test('invalid15')).toBe(false);
+      expect(CronDayOfMonth.validChars.test('prefixH(1-31)')).toBe(false);
+    });
+    
+    test('should kill mutant at line 54: missing $ anchor', () => {
+      // Test with a valid day of month expression that should be rejected by mutant without $
+      // The mutant /^(?:[?,*\dLH/-]|H\(\d+-\d+\))+$/ would match strings that don't end at end
+      
+      // This should pass with real code (has $ anchor) but fail with mutant (missing $)
+      expect(CronDayOfMonth.validChars.test('15')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('H(1-31)')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('1,15,30')).toBe(true);
+      
+      // Test that mutant would accept invalid strings that don't end at end
+      // These should fail with real code (requires $) but pass with mutant
+      expect(CronDayOfMonth.validChars.test('15invalid')).toBe(false);
+      expect(CronDayOfMonth.validChars.test('H(1-31)invalid')).toBe(false);
+    });
+    
+    test('should kill mutant at line 54: \d-\d+ instead of \d+-\d+', () => {
+      // Test with H range that requires the + after first \d
+      // The mutant /^(?:[?,*\dLH/-]|H\(\d-\d+\))+$ would accept H(1-31) but reject H(10-31)
+      
+      // This should pass with real code (accepts H(10-31)) but fail with mutant
+      expect(CronDayOfMonth.validChars.test('H(10-31)')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('H(1-31)')).toBe(true);
+      
+      // Test that mutant would reject valid H ranges with multi-digit start
+      // These should fail with mutant but pass with real code
+      expect(CronDayOfMonth.validChars.test('H(10-31)')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('H(15-25)')).toBe(true);
+    });
+    
+    test('should kill mutant at line 54: \d+-\d instead of \d+-\d+', () => {
+      // Test with H range that requires the + after second \d
+      // The mutant /^(?:[?,*\dLH/-]|H\(\d+-\d\))+$ would accept H(1-3) but reject H(1-31)
+      
+      // This should pass with real code (accepts H(1-31)) but fail with mutant
+      expect(CronDayOfMonth.validChars.test('H(1-31)')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('H(5-28)')).toBe(true);
+      
+      // Test that mutant would reject valid H ranges with multi-digit end
+      // These should fail with mutant but pass with real code
+      expect(CronDayOfMonth.validChars.test('H(1-31)')).toBe(true);
+      expect(CronDayOfMonth.validChars.test('H(10-25)')).toBe(true);
+    });
+  });
 });
 });

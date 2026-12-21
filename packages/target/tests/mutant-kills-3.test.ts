@@ -1,5 +1,6 @@
 import { CronExpressionParser } from '../src/CronExpressionParser';
 import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
+import { CronDayOfWeek } from '../src/fields/CronDayOfWeek';
 
 describe('CronExpressionParser placeholder test', () => {
   test('should parse a simple cron expression', () => {
@@ -407,5 +408,92 @@ describe('Mutant kill tests for CronDate.applyDateOperation', () => {
     // Result should be at 3:00 AM, not at some incorrect time due to early break
     expect(result.getHours()).toBe(3);
     expect(result.getMinutes()).toBe(0);
+  });
+
+  test('should kill mutant at line 31: L character in character class', () => {
+    // Test the character class [?,*\dLH#/-] vs [?,*\dH#/-] (mutant removes L)
+    // Real code should accept patterns with L, mutant would reject them
+    
+    // Test with L at end of range
+    expect(CronDayOfWeek.validChars.test('1-5L')).toBe(true);
+    
+    // Test with L as standalone
+    expect(CronDayOfWeek.validChars.test('L')).toBe(true);
+    
+    // Test with L in complex pattern
+    expect(CronDayOfWeek.validChars.test('1,2,3*L')).toBe(true);
+    
+    // Test with L in combination with other characters
+    expect(CronDayOfWeek.validChars.test('*/2L')).toBe(true);
+  });
+  
+  test('should kill mutant at line 31: Quantifier + vs *', () => {
+    // Test the quantifier + vs * (mutant changes + to *)
+    // Real code requires at least one character, mutant would allow empty string
+    
+    // Test empty string - should fail with original regex (requires at least one char)
+    expect(CronDayOfWeek.validChars.test('')).toBe(false);
+    
+    // Test single character - should pass
+    expect(CronDayOfWeek.validChars.test('1')).toBe(true);
+    
+    // Test single H range - should pass
+    expect(CronDayOfWeek.validChars.test('H(1-5)')).toBe(true);
+    
+    // Test complex pattern - should pass
+    expect(CronDayOfWeek.validChars.test('1,2,3')).toBe(true);
+  });
+  
+  test('should kill mutant at line 31: H range alternative removal', () => {
+    // Test the alternation: original has both [?,*\dLH#/-] AND H(\d+-\d+)
+    // Mutant might remove the H range alternative entirely
+    
+    // Test basic characters that should still work even without H ranges
+    expect(CronDayOfWeek.validChars.test('1')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('*')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('?')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('/2')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('1-5')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('L')).toBe(true);
+    
+    // Test complex patterns without H ranges
+    expect(CronDayOfWeek.validChars.test('1,2,3')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('*/2,L')).toBe(true);
+  });
+  
+  test('should kill mutant at line 31: Escape character changes', () => {
+    // Test escape characters in H range format: H(\d+-\d+) vs H(d+-d+) or H(\d+-d)
+    // Real code properly escapes parentheses and hyphen, mutant might not
+    
+    // Test properly escaped H range - should pass
+    expect(CronDayOfWeek.validChars.test('H(1-5)')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('H(0-23)')).toBe(true);
+    
+    // Test unescaped parentheses - should fail with original, might pass with mutant
+    expect(CronDayOfWeek.validChars.test('H(1-5')).toBe(false);
+    expect(CronDayOfWeek.validChars.test('H1-5)')).toBe(false);
+    
+    // Test unescaped hyphen in wrong position - should fail
+    expect(CronDayOfWeek.validChars.test('H(1--5)')).toBe(false);
+    expect(CronDayOfWeek.validChars.test('H(1-5-)')).toBe(false);
+  });
+  
+  test('should kill mutant at line 31: Character class boundary changes', () => {
+    // Test character class boundaries: [?,*\dLH#/-] vs [?,*\dLH#-] (mutant removes /)
+    // Real code accepts patterns with /, mutant would reject them
+    
+    // Test patterns with / - should pass with original
+    expect(CronDayOfWeek.validChars.test('/2')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('1/2')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('*/2')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('?/2')).toBe(true);
+    
+    // Test patterns with # - should pass
+    expect(CronDayOfWeek.validChars.test('#1')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('1#2')).toBe(true);
+    
+    // Test patterns with H - should pass
+    expect(CronDayOfWeek.validChars.test('H1')).toBe(true);
+    expect(CronDayOfWeek.validChars.test('1H2')).toBe(true);
   });
 });

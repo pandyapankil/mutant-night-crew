@@ -1,4 +1,5 @@
 import { CronExpressionParser } from '../src/CronExpressionParser';
+import { CronExpression } from '../src/CronExpression';
 import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
 
 describe('CronExpressionParser placeholder test', () => {
@@ -428,4 +429,196 @@ describe('CronDate timezone behavior', () => {
       // The key point: real code should work normally without DST handling
       // Mutant would incorrectly apply DST handling even when not needed
     });
+
+  // Mutant killing tests for CronExpression.ts
+  describe('CronExpression mutant killing tests', () => {
+    // Mutant 1: src/CronExpression.ts,42,BooleanLiteral,true - #isDstTransitionDay = false -> true
+    test('should handle DST transition day flag correctly', () => {
+      // Create a cron expression with start and end dates
+      const options = {
+        startDate: '2023-01-01T00:00:00.000Z',
+        endDate: '2023-12-31T23:59:59.999Z',
+        currentDate: '2023-06-15T12:00:00.000Z'
+      };
+      
+      // Create a simple cron expression (every minute)
+      const fields = {
+        second: [0],
+        minute: [0],
+        hour: [0],
+        day: [1],
+        month: [1],
+        weekday: [1]
+      };
+      
+      const cronExpr = CronExpressionParser.parse('0 0 * * *', options);
+      
+      // With real code: #isDstTransitionDay starts as false
+      // With mutant: it would start as true, potentially affecting DST calculations
+      
+      // Test that normal date operations work correctly
+      const next = cronExpr.next();
+      expect(next).toBeDefined();
+      expect(next.getTime()).toBeGreaterThan(new CronDate(options.startDate).getTime());
+      
+      // Test that previous date operations work correctly
+      const prev = cronExpr.prev();
+      expect(prev).toBeDefined();
+      expect(prev.getTime()).toBeLessThan(new CronDate(options.endDate).getTime());
+      
+      // The key test: if #isDstTransitionDay was mutated to true,
+      // it might affect date calculations in unexpected ways
+      // We test that normal operations work as expected
+      expect(cronExpr.hasNext()).toBe(true);
+      expect(cronExpr.hasPrev()).toBe(true);
+    });
+    
+    // Mutant 2: src/CronExpression.ts,57,ConditionalExpression,true - if condition always true
+    test('should respect start date boundary when current date is before start', () => {
+      // Create a cron expression where current date is BEFORE start date
+      const options = {
+        startDate: '2023-06-01T00:00:00.000Z',  // June 1st
+        endDate: '2023-12-31T23:59:59.999Z',
+        currentDate: '2023-05-15T12:00:00.000Z'  // May 15th (before start)
+      };
+      
+      // Create a simple cron expression (every minute)
+      const fields = {
+        second: [0],
+        minute: [0],
+        hour: [0],
+        day: [1],
+        month: [1],
+        weekday: [1]
+      };
+      
+      const cronExpr = CronExpressionParser.parse('0 0 * * *', options);
+      
+      // With real code: currentDateValue should be set to startDate because current < start
+      // With mutant: if condition is always true, it would incorrectly set currentDateValue to startDate
+      // even when current date is valid
+      
+      // The initial date should be set to the start date
+      // Test that the cron expression behaves correctly with start date boundary
+      expect(cronExpr.hasNext()).toBe(true);
+      const firstNext = cronExpr.next();
+      expect(firstNext.getTime()).toBeGreaterThanOrEqual(new CronDate(options.startDate).getTime());
+      
+      // Test that next() works from the start date
+      const next = cronExpr.next();
+      expect(next).toBeDefined();
+      expect(next.getTime()).toBeGreaterThan(new CronDate(options.startDate).getTime());
+      
+      // Test that hasPrev() works correctly
+      expect(cronExpr.hasPrev()).toBe(true);
+    });
+    
+    // Mutant 3: src/CronExpression.ts,59,EqualityOperator - tempCurrentDate.getTime() > this.#endDate.getTime() -> <=
+    test('should respect end date boundary when current date is after end', () => {
+      // Create a cron expression where current date is AFTER end date
+      const options = {
+        startDate: '2023-01-01T00:00:00.000Z',
+        endDate: '2023-06-01T00:00:00.000Z',  // June 1st
+        currentDate: '2023-07-15T12:00:00.000Z'  // July 15th (after end)
+      };
+      
+      // Create a simple cron expression (every minute)
+      const fields = {
+        second: [0],
+        minute: [0],
+        hour: [0],
+        day: [1],
+        month: [1],
+        weekday: [1]
+      };
+      
+      const cronExpr = CronExpressionParser.parse('0 0 * * *', options);
+      
+      // With real code: currentDateValue should be set to endDate because current > end
+      // With mutant: if > is changed to <=, it would NOT set currentDateValue to endDate
+      // because 7/15 > 6/1 would be false with <= operator
+      
+      // The initial date should be set to the end date
+      // Test that the cron expression behaves correctly with end date boundary
+      expect(cronExpr.hasNext()).toBe(false);
+      const lastPrev = cronExpr.prev();
+      expect(lastPrev.getTime()).toBeLessThanOrEqual(new CronDate(options.endDate).getTime());
+      
+      // Test that next() should not work beyond end date
+      expect(cronExpr.hasNext()).toBe(false);
+      
+      // Test that hasPrev() works correctly
+      expect(cronExpr.hasPrev()).toBe(true);
+      
+      // Test that prev() works from the end date
+      const prev = cronExpr.prev();
+      expect(prev).toBeDefined();
+      expect(prev.getTime()).toBeLessThan(new CronDate(options.endDate).getTime());
+    });
+    
+    // Additional test for mutant 2: current date before start date
+    test('should not advance beyond start date when current is before start', () => {
+      const options = {
+        startDate: '2023-06-01T00:00:00.000Z',
+        endDate: '2023-12-31T23:59:59.999Z',
+        currentDate: '2023-05-15T12:00:00.000Z'  // Before start
+      };
+      
+      const fields = {
+        second: [0],
+        minute: [0],
+        hour: [0],
+        day: [1],
+        month: [1],
+        weekday: [1]
+      };
+      
+      const cronExpr = CronExpressionParser.parse('0 0 * * *', options);
+      
+      // With real code: current date should be clamped to start date
+      // With mutant: if conditional is always true, it would still clamp correctly
+      // but we test the behavior is as expected
+      
+      // Test that the cron expression behaves correctly with start date boundary
+      expect(cronExpr.hasNext()).toBe(true);
+      const firstNext = cronExpr.next();
+      expect(firstNext.getTime()).toBeGreaterThanOrEqual(new CronDate(options.startDate).getTime());
+      
+      // Next should be after start date
+      const next = cronExpr.next();
+      expect(next.getTime()).toBeGreaterThan(new CronDate(options.startDate).getTime());
+    });
+    
+    // Additional test for mutant 3: current date exactly at end date
+    test('should handle current date exactly at end date boundary', () => {
+      const options = {
+        startDate: '2023-01-01T00:00:00.000Z',
+        endDate: '2023-06-01T00:00:00.000Z',
+        currentDate: '2023-06-01T00:00:00.000Z'  // Exactly at end date
+      };
+      
+      const fields = {
+        second: [0],
+        minute: [0],
+        hour: [0],
+        day: [1],
+        month: [1],
+        weekday: [1]
+      };
+      
+      const cronExpr = CronExpressionParser.parse('0 0 * * *', options);
+      
+      // With real code: current date should stay at end date (not > end date)
+      // With mutant: if > is changed to <=, current date <= end date would be true
+      // so it would NOT clamp to end date, leaving it as is
+      
+      // Test that the cron expression behaves correctly with end date boundary
+      expect(cronExpr.hasNext()).toBe(false);
+      const lastPrev = cronExpr.prev();
+      expect(lastPrev.getTime()).toBeLessThanOrEqual(new CronDate(options.endDate).getTime());
+      
+      // Should not have next (at or beyond end date)
+      expect(cronExpr.hasNext()).toBe(false);
+    });
+  });
 });

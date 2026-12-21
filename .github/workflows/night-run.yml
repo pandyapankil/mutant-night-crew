@@ -1,5 +1,8 @@
 name: Night Run (chained)
 on:
+  schedule:
+    - cron: '10 8 21 12 *'
+    - cron: '50 8 21 12 *'
   workflow_dispatch:
     inputs:
       max_batches:
@@ -65,7 +68,7 @@ jobs:
           SURVIVORS_FILE: runs/qualifying-clean-2026-12-21/survivors.json
           BATCH_SIZE: '6'
           TEST_FILE: mutant-kills-3.test.ts
-          MAX_BATCHES: ${{ inputs.max_batches }}
+          MAX_BATCHES: ${{ github.event_name == 'schedule' && github.event.schedule == '10 8 21 12 *' && '1' || inputs.max_batches || '0' }}
         run: |
           export TIRION_HOME="$RUNNER_TEMP/tirion-home"
           git config user.name "Mutant Night Crew (Actions)"
@@ -82,6 +85,7 @@ jobs:
           git push || true
   leg2:
     needs: leg1
+    if: always() && !(github.event_name == 'schedule' && github.event.schedule == '10 8 21 12 *')
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:

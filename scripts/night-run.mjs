@@ -341,7 +341,7 @@ async function main() {
   try {
     execFileSync((process.env.TIRION_BIN || '/home/hatch/.local/bin/tirion'), [
       'workspaces', 'relink', '76a69966b2ca317968928ce35263cdb4', 
-      '/home/hatch/workspace/mutant-night-crew', '--allow-cross-volume'
+      process.cwd(), '--allow-cross-volume'
     ], {
       env: {
         ...process.env,

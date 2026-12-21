@@ -142,7 +142,7 @@ async function executeBatchReal(batch) {
     
     // Write prompt file
     const promptFile = path.join(promptsDir, `${batch.batchId}.txt`)
-    const promptContent = `APPEND tests to packages/target/tests/${TEST_FILE} killing these mutants.\nPass on real code, fail under each mutant. ONLY edit that one file.\nONLY run: cd packages/target && TZ=UTC npx jest tests/${TEST_FILE} --runInBand.\nDo NOT run stryker, mutation testing, full suite, or coverage. No snapshots. Finish quickly.\n` + 
+    const promptContent = `APPEND tests to packages/target/tests/${TEST_FILE} killing these mutants.\nPass on real code, fail under each mutant. ONLY edit that one file.\nONLY run: cd packages/target && TZ=UTC npx jest tests/${TEST_FILE} --runInBand.\nDo NOT run stryker, mutation testing, full suite, coverage, or tsc. No snapshots. Finish quickly.\n` + 
       batch.mutants.map(mutant => 
         `${mutant.file},${mutant.location.start.line},${mutant.mutator},${mutant.replacement},${mutant.id}`
       ).join('\n')
@@ -163,10 +163,10 @@ async function executeBatchReal(batch) {
       '--mode', 'build',
       '--build-base-model', 'glm-4.5-flash',
       '--access', 'workspace',
-      '--max-model-requests', '40'
+      '--max-model-requests', '30'
     ], {
       env,
-      timeout: 1200000 // 20 minutes
+      timeout: 900000 // 20 minutes
     })
     
     // Log file

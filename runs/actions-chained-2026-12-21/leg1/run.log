@@ -394,3 +394,147 @@ OMEGA_BATCH batch-002 ok=false
 OMEGA_CREW_OK
 RUN_DONE batches=11 rejected=13 skipped=11
 ✅ Syntax check passed
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+⚠️  chmod command failed (ignored): Command failed: chmod go-w /home/hatch /home/hatch/workspace
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+
+x cannot relink workspace 76a69966b2ca317968928ce35263cdb4 to /home/runner/work/mutant-night-crew/mutant-night-crew: that canonical path is already linked to workspace d3bf75c6280855a24bcdb0860a33a828
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+⚠️  tirion relink command failed (ignored): Command failed: /home/runner/.local/bin/tirion workspaces relink 76a69966b2ca317968928ce35263cdb4 /home/runner/work/mutant-night-crew/mutant-night-crew --allow-cross-volume
+x cannot relink workspace 76a69966b2ca317968928ce35263cdb4 to /home/runner/work/mutant-night-crew/mutant-night-crew: that canonical path is already linked to workspace d3bf75c6280855a24bcdb0860a33a828
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+
+🌙 Night run starting in mode: REAL
+📁 Run directory: runs/actions-chained-2026-12-21/leg1
+📊 Loaded 108 survivors
+🎯 Created 22 batches
+📖 Read 49 ledger events
+🎯 Processing 11 pending batches
+🚀 Starting Omega crew processing...
+Processing batch batch-002
+[agent triager agent_process_fdbb6df0-a2f8-43ec-b78f-d3ca84566955] classify {"batchId":"batch-002"}
+[agent tirion-hand agent_process_8aaf5640-bc62-4e09-83fe-61f5ed6c2c77] executing batch {"batchId":"batch-002"}
+🚀 Starting batch batch-002
+🚀 Executing batch batch-002 with Tirion
+OMEGA_EXEC batch-002 ok=true
+[agent verifier agent_process_2e043efe-1779-41a8-933f-b3a57f66582f] verifying batch {"batchId":"batch-002"}
+🔍 Running mutant-kills test for batch batch-002
+✅ Mutant-kills test passed for batch batch-002
+🔍 Running full test suite for batch batch-002
+❌ Full test suite failed for batch batch-002
+❌ Batch batch-002 rejected: Verification failed
+OMEGA_COMPLETE batch-002 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-002-1797877019457.
+OMEGA_BATCH batch-002 ok=false
+Processing batch batch-004
+[agent triager agent_process_165492eb-4091-4f4a-95d6-1e3738f4ed2a] classify {"batchId":"batch-004"}
+[agent tirion-hand agent_process_65c09833-39e8-4d7b-b9d1-0f66154523cd] executing batch {"batchId":"batch-004"}
+🚀 Starting batch batch-004
+🚀 Executing batch batch-004 with Tirion
+❌ Batch batch-004 rejected: Execution failed
+OMEGA_EXEC batch-004 ok=false
+[agent verifier agent_process_144ead00-8391-4001-ac34-22d3e5b358d5] verifying batch {"batchId":"batch-004"}
+OMEGA_COMPLETE batch-004 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-004-1797877168257.
+OMEGA_BATCH batch-004 ok=false
+Processing batch batch-006
+[agent triager agent_process_454c338c-7e76-4ba8-809b-1eb8a6b3c88a] classify {"batchId":"batch-006"}
+[agent tirion-hand agent_process_72743d60-d06e-453b-b534-2671168f5df3] executing batch {"batchId":"batch-006"}
+🚀 Starting batch batch-006
+🚀 Executing batch batch-006 with Tirion
+OMEGA_EXEC batch-006 ok=true
+[agent verifier agent_process_f6272e05-7e8d-4ba6-a856-4235ac3f0e27] verifying batch {"batchId":"batch-006"}
+🔍 Running mutant-kills test for batch batch-006
+✅ Mutant-kills test passed for batch batch-006
+🔍 Running full test suite for batch batch-006
+❌ Full test suite failed for batch batch-006
+❌ Batch batch-006 rejected: Verification failed
+OMEGA_COMPLETE batch-006 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-006-1797877645115.
+OMEGA_BATCH batch-006 ok=false
+Processing batch batch-009
+[agent triager agent_process_42fcd573-713f-4f9b-9be6-1e390ff3c9f9] classify {"batchId":"batch-009"}
+[agent tirion-hand agent_process_fb89e594-9e2c-4ae8-8205-0a3f8fcb4ca7] executing batch {"batchId":"batch-009"}
+🚀 Starting batch batch-009
+🚀 Executing batch batch-009 with Tirion
+❌ Batch batch-009 rejected: Execution failed
+OMEGA_EXEC batch-009 ok=false
+[agent verifier agent_process_c86eb3ca-50ee-42e3-99b8-09d3ed5c96aa] verifying batch {"batchId":"batch-009"}
+OMEGA_COMPLETE batch-009 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-009-1797877959182.
+OMEGA_BATCH batch-009 ok=false
+Processing batch batch-010
+[agent triager agent_process_c5f1e0ff-0ef7-4a92-a605-9f9e3063efbf] classify {"batchId":"batch-010"}
+[agent tirion-hand agent_process_cfdb1507-1f33-4841-bc20-43392d8918a5] executing batch {"batchId":"batch-010"}
+🚀 Starting batch batch-010
+🚀 Executing batch batch-010 with Tirion
+OMEGA_EXEC batch-010 ok=true
+[agent verifier agent_process_c3914be9-694c-4bc9-930d-23c421be441c] verifying batch {"batchId":"batch-010"}
+🔍 Running mutant-kills test for batch batch-010
+✅ Mutant-kills test passed for batch batch-010
+🔍 Running full test suite for batch batch-010
+❌ Full test suite failed for batch batch-010
+❌ Batch batch-010 rejected: Verification failed
+OMEGA_COMPLETE batch-010 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-010-1797878638094.
+OMEGA_BATCH batch-010 ok=false
+Processing batch batch-012
+[agent triager agent_process_b7dfab2d-1bca-487a-8adb-e123ed4fcfae] classify {"batchId":"batch-012"}
+[agent tirion-hand agent_process_e0b4ce89-df44-45b4-b9ab-b18470eee0f5] executing batch {"batchId":"batch-012"}
+🚀 Starting batch batch-012
+🚀 Executing batch batch-012 with Tirion
+❌ Batch batch-012 rejected: Execution failed
+OMEGA_EXEC batch-012 ok=false
+[agent verifier agent_process_1c8ff05e-bca6-494a-b4de-cbd15e4b3c6d] verifying batch {"batchId":"batch-012"}
+OMEGA_COMPLETE batch-012 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-012-1797879497855.
+OMEGA_BATCH batch-012 ok=false
+Processing batch batch-014
+[agent triager agent_process_8fa4e7c8-6a0b-499e-9a8d-e2beffb545bd] classify {"batchId":"batch-014"}
+[agent tirion-hand agent_process_4163442d-45cb-4bf5-a921-994e8bf6b819] executing batch {"batchId":"batch-014"}
+🚀 Starting batch batch-014
+🚀 Executing batch batch-014 with Tirion
+❌ Batch batch-014 rejected: Execution failed
+OMEGA_EXEC batch-014 ok=false
+[agent verifier agent_process_24f1404a-54fb-47d5-89e6-3d3fc9c4ca50] verifying batch {"batchId":"batch-014"}
+OMEGA_COMPLETE batch-014 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-014-1797880264522.
+OMEGA_BATCH batch-014 ok=false
+Processing batch batch-015
+[agent triager agent_process_20fa5dc8-cdce-4b43-bcd8-209e3d7555eb] classify {"batchId":"batch-015"}
+[agent tirion-hand agent_process_11cf37f6-9267-42ed-ad32-821ec3f73220] executing batch {"batchId":"batch-015"}
+🚀 Starting batch batch-015
+🚀 Executing batch batch-015 with Tirion
+❌ Batch batch-015 rejected: Execution failed
+OMEGA_EXEC batch-015 ok=false
+[agent verifier agent_process_bddaaff1-841f-4eb4-8c34-3876881cc388] verifying batch {"batchId":"batch-015"}
+OMEGA_COMPLETE batch-015 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-015-1797880782414.
+OMEGA_BATCH batch-015 ok=false
+Processing batch batch-016
+[agent triager agent_process_e930936f-4edd-4341-9955-17523da80941] classify {"batchId":"batch-016"}
+[agent tirion-hand agent_process_dc851241-df01-4c28-8a94-7f2f7d1c8670] executing batch {"batchId":"batch-016"}
+🚀 Starting batch batch-016
+🚀 Executing batch batch-016 with Tirion
+❌ Batch batch-016 rejected: Execution failed
+OMEGA_EXEC batch-016 ok=false
+[agent verifier agent_process_1656b611-2394-476b-9d0e-85fddf7d531d] verifying batch {"batchId":"batch-016"}
+OMEGA_COMPLETE batch-016 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-016-1797881281150.
+OMEGA_BATCH batch-016 ok=false
+Processing batch batch-018
+[agent triager agent_process_fb70d5da-2f7c-4a01-a01d-dee09a88fa13] classify {"batchId":"batch-018"}
+[agent tirion-hand agent_process_54ab0db5-f54f-42ba-92c4-9ce3786eb79f] executing batch {"batchId":"batch-018"}
+🚀 Starting batch batch-018
+🚀 Executing batch batch-018 with Tirion
+❌ Batch batch-018 rejected: Execution failed
+OMEGA_EXEC batch-018 ok=false
+[agent verifier agent_process_6a28decd-1908-4724-afa0-8d0d97b75289] verifying batch {"batchId":"batch-018"}
+OMEGA_COMPLETE batch-018 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-018-1797882092998.
+OMEGA_BATCH batch-018 ok=false
+Processing batch batch-021
+[agent triager agent_process_3e93862f-deab-4796-8833-1414a74f6e1d] classify {"batchId":"batch-021"}
+[agent tirion-hand agent_process_d1f44561-e04c-48ad-a705-1965f9aa0f52] executing batch {"batchId":"batch-021"}
+🚀 Starting batch batch-021
+🚀 Executing batch batch-021 with Tirion
+❌ Batch batch-021 rejected: Execution failed
+OMEGA_EXEC batch-021 ok=false
+[agent verifier agent_process_5e530370-2ca6-447c-9093-88511348f564] verifying batch {"batchId":"batch-021"}
+OMEGA_COMPLETE batch-021 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-021-1797882432548.
+OMEGA_BATCH batch-021 ok=false
+OMEGA_CREW_OK
+RUN_DONE batches=11 rejected=24 skipped=11
+✅ Syntax check passed

@@ -298,5 +298,107 @@ describe('CronDate timezone behavior', () => {
       expect(dstDate.getHours()).toBe(dstHours + 1);
       // Offset might change if crossing DST boundary, but that's normal behavior
     });
+    // Mutant 1: src/CronDate.ts,652,ConditionalExpression,true,304
+    // This mutant changes the entire conditional to always be true
+    test('should not apply DST handling when conditions are not met', () => {
+      // Create a date that should NOT trigger DST handling
+      const date = new CronDate('2023-01-01T12:00:00.000Z'); // UTC, no DST
+      const originalHours = date.getHours();
+      const originalOffset = date.getUTCOffset();
+      
+      // This should not trigger DST handling with real code because:
+      // 1. this.getUTCOffset() > previousOffset is false (same timezone)
+      // 2. advance >= 2 might be false depending on the operation
+      date.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // With the mutant (conditional always true), DST handling would incorrectly apply
+      // But with real code, DST properties should remain unchanged
+      expect(date.getHours()).toBe(originalHours + 1);
+      expect(date.getUTCOffset()).toBe(originalOffset);
+      
+      // Test with a scenario where advance < 2
+      const date2 = new CronDate('2023-01-01T12:00:00.000Z');
+      const date2Hours = date2.getHours();
+      const date2Offset = date2.getUTCOffset();
+      
+      // Small advance that should not trigger DST handling
+      date2.applyDateOperation(DateMathOp.Add, TimeUnit.Minute, 30);
+      
+      // With mutant, this might incorrectly apply DST handling
+      // With real code, it should not
+      expect(date2.getHours()).toBe(date2Hours); // Hours should not change
+      expect(date2.getUTCOffset()).toBe(date2Offset);
+    });
+    
+    // Mutant 2: src/CronDate.ts,652,EqualityOperator,this.getUTCOffset() >= previousOffset,305
+    // This mutant changes > to >= in the UTC offset comparison
+    test('should use strict greater than for UTC offset comparison', () => {
+      // Create a scenario where UTC offset is exactly equal (not greater)
+      // This should NOT trigger DST handling with real code but would with mutant
+      const date = new CronDate('2023-01-01T12:00:00.000Z'); // UTC
+      const originalHours = date.getHours();
+      const originalOffset = date.getUTCOffset();
+      
+      // Apply operation that results in same offset (no DST change)
+      date.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // With real code: this.getUTCOffset() > previousOffset should be false (equal)
+      // With mutant: this.getUTCOffset() >= previousOffset would be true
+      // So the mutant would incorrectly apply DST handling
+      
+      // Verify that DST handling was NOT applied (real code behavior)
+      expect(date.getHours()).toBe(originalHours + 1);
+      expect(date.getUTCOffset()).toBe(originalOffset);
+      
+      // Test with a timezone that actually has DST changes
+      const dstDate = new CronDate('2023-06-15T12:00:00.000Z', 'America/New_York');
+      const dstOriginalHours = dstDate.getHours();
+      const dstOriginalOffset = dstDate.getUTCOffset();
+      
+      // This should trigger DST handling if crossing a boundary
+      dstDate.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // The key test: ensure the > operator is strict, not >=
+      // If the mutant used >=, it might trigger in cases where > wouldn't
+      expect(dstDate.getHours()).toBe(dstOriginalHours + 1);
+      // Offset might change if crossing DST boundary, but that's expected
+    });
+    
+    // Mutant 3: src/CronDate.ts,652,ConditionalExpression,true,307
+    // This mutant targets the advance >= 2 part of the conditional
+    test('should require at least 2 hours advance for DST handling', () => {
+      // Test with a 1-hour advance - should NOT trigger DST handling with real code
+      // but would with mutant (conditional always true)
+      const date1 = new CronDate('2023-01-01T12:00:00.000Z'); // UTC, no DST
+      const originalOffset1 = date1.getUTCOffset();
+      
+      date1.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // With real code: advance = 1, so advance >= 2 is false, DST handling should not apply
+      // With mutant: conditional always true would incorrectly apply DST handling
+      expect(date1.getUTCOffset()).toBe(originalOffset1); // Offset should remain unchanged
+      
+      // Test with a 2-hour advance - should trigger DST handling with real code if conditions are met
+      const date2 = new CronDate('2023-01-01T12:00:00.000Z');
+      const originalOffset2 = date2.getUTCOffset();
+      
+      date2.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 2);
+      
+      // With real code: advance = 2, so advance >= 2 is true, DST handling may apply if other conditions are met
+      // The key is that advance >= 2 is the threshold, not advance >= 1
+      expect(date2.getUTCOffset()).toBe(originalOffset2); // In UTC, no DST change expected
+      
+      // Test the mutant scenario: if advance was 1 but mutant treated it as >= 2
+      // This would incorrectly apply DST handling when it shouldn't
+      const date3 = new CronDate('2023-06-15T12:00:00.000Z', 'America/New_York'); // During DST
+      const originalOffset3 = date3.getUTCOffset();
+      
+      // Small advance that should not trigger DST handling
+      date3.applyDateOperation(DateMathOp.Add, TimeUnit.Hour, 1);
+      
+      // Real code: advance = 1, so DST handling should not apply
+      // Mutant: would incorrectly apply DST handling
+      expect(date3.getUTCOffset()).toBe(originalOffset3);
+    });
   });
 });

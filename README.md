@@ -19,7 +19,7 @@ An Omega crew runs mutation testing overnight on a real OSS target; every surviv
 
 1. **Clone and install dependencies:**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/pandyapankil/mutant-night-crew.git
    cd mutant-night-crew
    npm ci
    ```
@@ -44,7 +44,7 @@ An Omega crew runs mutation testing overnight on a real OSS target; every surviv
 
 ```bash
 # Start the overnight run
-npm run nightshift
+npm run night:run
 ```
 
 ## 📋 Project Structure
@@ -104,7 +104,7 @@ The cron-parser target is vendored as a copy at pinned SHA (see `docs/UPSTREAM.m
 
 ### Mutation Score Honesty
 
-During the sample-shard run, approximately 26% of mutants were TypeScript compile errors and were excluded from the mutation-score denominator. This is disclosed for honesty, not manufactured weakness.
+During the sample-shard run, 403 of 1,815 mutants (22.2%) were TypeScript compile errors and were excluded from the mutation-score denominator. This is disclosed for honesty, not manufactured weakness.
 
 ### Coverage Exclusion Disclosure
 
@@ -157,7 +157,7 @@ TIRION_VORTEX_TOKEN=your_vortex_token
 
 ### Configuration File
 
-The crew is configured via `apps/crew/config.json`. Key settings:
+Crew settings are environment variables (RUN_DIR, SURVIVORS_FILE, BATCH_SIZE, TEST_FILE, MAX_BATCHES). Key settings:
 
 - **Runtime constraints**: Memory limits, timeouts, batch sizes
 - **Omega configuration**: Budget limits, block mode
@@ -177,7 +177,7 @@ npm run test:crew
 npm run test:target
 
 # Run with coverage
-npm run test:coverage
+npm test
 ```
 
 ## 📊 CI/CD
@@ -207,7 +207,7 @@ The project includes two workflows:
 ### Starting the Run
 
 ```bash
-npm run nightshift
+npm run night:run
 ```
 
 The crew will:

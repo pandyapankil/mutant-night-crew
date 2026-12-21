@@ -152,13 +152,13 @@ async function executeBatchReal(batch) {
     // Spawn Tirion process
     const env = {
       ...process.env,
-      TIRION_HOME: '/home/hatch/workspace/hackathon-ideas/nightshift/tirion-home'
+      TIRION_HOME: (process.env.TIRION_HOME || '/home/hatch/workspace/hackathon-ideas/nightshift/tirion-home')
     }
     
     console.log(`🚀 Executing batch ${batch.batchId} with Tirion`)
     
     // Spawn Tirion process with timeout
-    const tirionProcess = spawn('/home/hatch/.local/bin/tirion', [
+    const tirionProcess = spawn((process.env.TIRION_BIN || '/home/hatch/.local/bin/tirion'), [
       '--prompt', `@${promptFile}`,
       '--mode', 'build',
       '--build-base-model', 'glm-4.5-flash',
@@ -339,13 +339,13 @@ async function main() {
   }
   
   try {
-    execFileSync('/home/hatch/.local/bin/tirion', [
+    execFileSync((process.env.TIRION_BIN || '/home/hatch/.local/bin/tirion'), [
       'workspaces', 'relink', '76a69966b2ca317968928ce35263cdb4', 
       '/home/hatch/workspace/mutant-night-crew', '--allow-cross-volume'
     ], {
       env: {
         ...process.env,
-        TIRION_HOME: '/home/hatch/workspace/hackathon-ideas/nightshift/tirion-home'
+        TIRION_HOME: (process.env.TIRION_HOME || '/home/hatch/workspace/hackathon-ideas/nightshift/tirion-home')
       }
     })
   } catch (error) {
@@ -383,12 +383,21 @@ async function main() {
       return
     }
     
+    // Limit to MAX_BATCHES if specified (0 = all)
+    const maxBatches = parseInt(process.env.MAX_BATCHES || '0')
+    let batchesToProcess = pendingBatches
+    if (maxBatches > 0) {
+      batchesToProcess = pendingBatches.slice(0, maxBatches)
+    }
+    
     // Limit to first batch if --one-batch flag
-    const batchesToProcess = oneBatch ? pendingBatches.slice(0, 1) : pendingBatches
+    if (oneBatch) {
+      batchesToProcess = batchesToProcess.slice(0, 1)
+    }
     
     // Limit to first 2 batches for rehearsal
     if (isRehearsal) {
-      batchesToProcess.splice(0, batchesToProcess.length, ...pendingBatches.slice(0, 2))
+      batchesToProcess = batchesToProcess.slice(0, 2)
     }
     
     console.log(`🎯 Processing ${batchesToProcess.length} pending batches`)

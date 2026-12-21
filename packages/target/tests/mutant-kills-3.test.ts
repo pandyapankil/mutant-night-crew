@@ -1605,6 +1605,143 @@ describe('Mutant kill tests for CronFieldCollection', () => {
       expect(realKey).toBe('2023-1-15');
       expect(mutantKey).toBe('2023--1-15'); // Different key
     });
+      });
+    
+    test('should kill mutant at line 302: EqualityOperator limit >= 0 -> limit > 0', () => {
+      // Test with limit = 0
+      // With real code (limit >= 0), limit = 0 should return empty array
+      // With mutant (limit > 0), limit = 0 might behave differently
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      const cronExpression = new CronExpression(fields, { currentDate: new Date('2023-01-15T12:00:00Z') });
+      
+      // This should return empty array with real code for limit = 0
+      const result = cronExpression.take(0);
+      expect(result).toHaveLength(0);
+      
+      // Test with positive limit to ensure normal behavior
+      const positiveResult = cronExpression.take(1);
+      expect(positiveResult).toHaveLength(1);
+    });
+    
+    test('should kill mutant at line 306: BlockStatement {}', () => {
+      // Test with positive limit
+      // With real code, the for loop should collect items
+      // With mutant (empty block), no items would be collected
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      const cronExpression = new CronExpression(fields, { currentDate: new Date('2023-01-15T12:00:00Z') });
+      
+      // This should collect items with real code
+      const result = cronExpression.take(2);
+      expect(result).toHaveLength(2);
+    });
+    
+    test('should kill mutant at line 314: BlockStatement {}', () => {
+      // Test with negative limit
+      // With real code, the for loop should collect items in reverse
+      // With mutant (empty block), no items would be collected
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      const cronExpression = new CronExpression(fields, { currentDate: new Date('2023-01-15T12:00:00Z') });
+      
+      // This should collect items with real code for negative limit
+      const result = cronExpression.take(-1);
+      expect(result).toHaveLength(1);
+    });
+    
+    test('should kill mutant at line 354: LogicalOperator OR -> AND', () => {
+      // Test with date that matches second but not minute
+      // With real code (OR), if either second or minute matches, it continues
+      // With mutant (AND), both must match to continue
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([30]), // 30 minutes, not 0
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      const cronExpression = new CronExpression(fields, { currentDate: new Date('2023-01-15T12:00:00Z') }); // 0 seconds, 0 minutes
+      
+      // This should return false with real code because minute doesn't match (0 != 30)
+      // but mutant would be more restrictive
+      const testDate = new Date('2023-01-15T12:00:00Z'); // 0 seconds, 0 minutes
+      expect(cronExpression.includesDate(testDate)).toBe(false);
+      
+      // Test with date that matches both to ensure normal behavior
+      const matchingDate = new Date('2023-01-15T12:30:00Z'); // 0 seconds, 30 minutes
+      expect(cronExpression.includesDate(matchingDate)).toBe(true);
+    });
+    
+    test('should kill mutant at line 423: LogicalOperator AND -> OR', () => {
+      // Test with wildcard day of month and specific day of week
+      // With real code (AND), all conditions must be met
+      // With mutant (OR), any condition being met would return true
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]), // wildcard (all days)
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1]) // Monday
+      });
+      const cronExpression = new CronExpression(fields, { currentDate: new Date('2023-01-15T12:00:00Z') }); // Sunday (day 0)
+      
+      // This should return false with real code because day of week doesn't match
+      // but mutant might return true due to OR logic
+      expect(cronExpression.includesDate(new Date('2023-01-15T12:00:00Z'))).toBe(false);
+      
+      // Test with matching day of week to ensure normal behavior
+      expect(cronExpression.includesDate(new Date('2023-01-02T12:00:00Z'))).toBe(true); // Monday
+    });
+    
+    test('should kill mutant at line 475: CallExpression ; (empty statement)', () => {
+      // Test with hour that should match
+      // With real code, return true should be executed
+      // With mutant (empty statement), the method would continue and might return undefined or false
+      
+      const fields = new CronFieldCollection({
+        second: new CronSecond([0]),
+        minute: new CronMinute([0]),
+        hour: new CronHour([12]),
+        dayOfMonth: new CronDayOfMonth([15]),
+        month: new CronMonth([1]), // January
+        dayOfWeek: new CronDayOfWeek([1])
+      });
+      const cronExpression = new CronExpression(fields, { currentDate: new Date('2023-01-15T12:00:00Z') });
+      
+      // Test that includesDate works correctly (which uses #matchHour internally)
+      const testDate = new Date('2023-01-15T12:00:00Z'); // 12:00 should match
+      expect(cronExpression.includesDate(testDate)).toBe(true);
+      
+      // Test next() method which also uses #matchHour
+      const nextDate = cronExpression.next();
+      expect(nextDate).toBeDefined();
+      expect(nextDate.getHours()).toBe(12);
+    });
   });
-});
 });

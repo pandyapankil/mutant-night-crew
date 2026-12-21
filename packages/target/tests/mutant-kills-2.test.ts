@@ -158,5 +158,77 @@ describe('CronDate timezone behavior', () => {
       const shift3 = date3.getRepeatedTimeShift();
       expect(shift3).toBe(0);
     });
+    
+    // Mutant 1: src/CronDate.ts,500,ConditionalExpression,true,209
+    // This mutant changes 'if (this.#date[unit] !== value)' to 'if (true)',
+    // meaning the set operation always happens even when value doesn't change
+    test('should skip set operation when value does not change', () => {
+      // Create a date and set a value
+      const date = new CronDate('2023-01-01T00:00:00.000Z');
+      const originalTime = date.getTime();
+      
+      // Set the same value again - should skip the operation in real code
+      // but with the mutant, it would still call set() which might have side effects
+      date.setMonth(0); // January (same as current month)
+      
+      // The date should remain unchanged because we set the same value
+      expect(date.getTime()).toBe(originalTime);
+      expect(date.getMonth()).toBe(0);
+      
+      // Test with day of month - setting same day should not change anything
+      date.setDate(1); // Same day
+      expect(date.getDate()).toBe(1);
+      expect(date.getTime()).toBe(originalTime);
+    });
+    
+    // Mutant 2: src/CronDate.ts,611,ConditionalExpression,false,257
+    // This mutant changes 'if (month === 2)' to 'if (false)',
+    // meaning February is never handled specially
+    test('should handle February leap year correctly', () => {
+      // Test with non-leap year February (28 days)
+      const nonLeapFeb = new CronDate('2023-02-15T00:00:00.000Z');
+      expect(nonLeapFeb.isLastWeekdayOfMonth()).toBe(false); // Feb 15 is not last weekday
+      
+      // Test with leap year February (29 days)
+      const leapFeb = new CronDate('2024-02-15T00:00:00.000Z');
+      expect(leapFeb.isLastWeekdayOfMonth()).toBe(false); // Feb 15 is not last weekday
+      
+      // Test last weekday of February in non-leap year (Feb 28)
+      const nonLeapFebLast = new CronDate('2023-02-28T00:00:00.000Z');
+      expect(nonLeapFebLast.isLastWeekdayOfMonth()).toBe(true); // Feb 28 should be last weekday
+      
+      // Test last weekday of February in leap year (Feb 29)
+      const leapFebLast = new CronDate('2024-02-29T00:00:00.000Z');
+      expect(leapFebLast.isLastWeekdayOfMonth()).toBe(true); // Feb 29 should be last weekday
+    });
+    
+    // Mutant 3: src/CronDate.ts,613,ArithmeticOperator,DAYS_IN_MONTH[month - 1] + (CronDate.#isLeapYear(this.#date.year) ? 0 : 1),260
+    // This mutant changes subtraction to addition in leap year calculation
+    test('should calculate February days correctly with leap year subtraction', () => {
+      // Test non-leap year - should have 28 days
+      const nonLeapYear = new CronDate('2023-02-15T00:00:00.000Z');
+      expect(nonLeapYear.isLastWeekdayOfMonth()).toBe(false); // Feb 15 not last weekday
+      
+      // Test leap year - should have 29 days
+      const leapYear = new CronDate('2024-02-15T00:00:00.000Z');
+      expect(leapYear.isLastWeekdayOfMonth()).toBe(false); // Feb 15 not last weekday
+      
+      // Test the critical case: last day calculation
+      // For non-leap year (2023), Feb 28 should be last weekday
+      const nonLeapLast = new CronDate('2023-02-28T00:00:00.000Z');
+      expect(nonLeapLast.isLastWeekdayOfMonth()).toBe(true);
+      
+      // For leap year (2024), Feb 29 should be last weekday
+      const leapLast = new CronDate('2024-02-29T00:00:00.000Z');
+      expect(leapLast.isLastWeekdayOfMonth()).toBe(true);
+      
+      // Test that the calculation is correct - Feb 27 SHOULD be last weekday in both years
+      // because it's within the last 7 days of the month
+      const nonLeap27 = new CronDate('2023-02-27T00:00:00.000Z');
+      expect(nonLeap27.isLastWeekdayOfMonth()).toBe(true);
+      
+      const leap27 = new CronDate('2024-02-27T00:00:00.000Z');
+      expect(leap27.isLastWeekdayOfMonth()).toBe(true);
+    });
   });
 });

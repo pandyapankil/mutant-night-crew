@@ -1,0 +1,2 @@
+{"ts":"2026-12-21T05:03:46.295Z","event":"batch_start","batchId":"batch-001","mutantIds":["290","301","302"],"prevHash":"","hash":"389a9927a39f37f16fbdea80c4284e57be71403149411314e0c1ea7196366b96"}
+{"ts":"2026-12-21T05:12:04.865Z","event":"batch_rejected","batchId":"batch-001","mutantIds":["290","301","302"],"prevHash":"389a9927a39f37f16fbdea80c4284e57be71403149411314e0c1ea7196366b96","hash":"9889c587a9b0d19bc3fb98c5d95208dee38e67deeb564051d937af2bcd82d990","reason":"Verification failed"}

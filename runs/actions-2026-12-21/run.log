@@ -1,0 +1,36 @@
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+⚠️  chmod command failed (ignored): Command failed: chmod go-w /home/hatch /home/hatch/workspace
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+
+x cannot resolve workspace folder /home/hatch/workspace/mutant-night-crew: No such file or directory (os error 2)
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+⚠️  tirion relink command failed (ignored): Command failed: /home/runner/.local/bin/tirion workspaces relink 76a69966b2ca317968928ce35263cdb4 /home/hatch/workspace/mutant-night-crew --allow-cross-volume
+x cannot resolve workspace folder /home/hatch/workspace/mutant-night-crew: No such file or directory (os error 2)
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+
+🌙 Night run starting in mode: REAL
+📁 Run directory: runs/actions-2026-12-21
+📊 Loaded 108 survivors
+🎯 Created 22 batches
+📖 Read 0 ledger events
+🎯 Processing 1 pending batches
+🚀 Starting Omega crew processing...
+Processing batch batch-001
+[agent triager agent_process_3589068f-f944-4257-8636-092dbf3ebd63] classify {"batchId":"batch-001"}
+[agent tirion-hand agent_process_a0163f6d-cf42-499a-b557-2e34cdf6a445] executing batch {"batchId":"batch-001"}
+🚀 Starting batch batch-001
+🚀 Executing batch batch-001 with Tirion
+OMEGA_EXEC batch-001 ok=true
+[agent verifier agent_process_ea4e9a44-9ab8-4af2-9015-8c69fcfec341] verifying batch {"batchId":"batch-001"}
+🔍 Running mutant-kills test for batch batch-001
+✅ Mutant-kills test passed for batch batch-001
+🔍 Running full test suite for batch batch-001
+❌ Full test suite failed for batch batch-001
+❌ Batch batch-001 rejected: Verification failed
+OMEGA_COMPLETE batch-001 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-001-1797829426266.
+OMEGA_BATCH batch-001 ok=false
+OMEGA_CREW_OK
+RUN_DONE batches=0 rejected=1 skipped=0
+✅ Syntax check passed

@@ -4,7 +4,7 @@ An Omega crew that runs mutation testing overnight on real OSS targets, killing 
 
 ## 🎯 Product in One Line
 
-An Omega crew runs mutation testing overnight on a real OSS target; every surviving mutant is triaged, handed to Tirion (the only code author), and merged only after a two-run kill proof, a green suite, and a SonarQube quality gate bound to the exact commit SHA.
+An Omega crew runs mutation testing overnight on a real OSS target; every surviving mutant is triaged, handed to Tirion (main builder and overnight test author), with Muse/Timtim handling planning, prompts, operations, and disclosed ops repairs; the verifier checks full suite green per batch before merging with SonarQube quality gate bound to the exact commit SHA.
 
 ## 🚀 Quick Start
 

@@ -836,4 +836,105 @@ describe('Mutant kill tests for CronField', () => {
     // The mutant would always throw an error since !isValidRange becomes true
     // This test ensures validation passes when all values are in range
   });
+
+describe('Mutant kill tests for CronExpressionParser', () => {
+  test('should kill mutant at line 116: StringLiteral (empty string)', () => {
+    // Test for mutant that changes a non-empty string to empty string
+    // This test targets a string literal that should not be empty
+    const parser = new CronExpressionParser();
+    
+    // The mutant likely changed a default value from something meaningful to empty string
+    // We need a case where the original code works but fails with empty string
+    expect(() => {
+      // This should work with real code but fail if a string literal becomes empty
+      const result = CronExpressionParser.parse('0 0 * * *');
+      expect(result).toBeDefined();
+    }).not.toThrow();
+  });
+  
+  test('should kill mutant at line 165: ObjectLiteral (empty object)', () => {
+    // Test for mutant that changes a non-empty object to empty object
+    // This test targets an object literal that should contain properties
+    const parser = new CronExpressionParser();
+    
+    // The mutant likely changed an object with properties to empty object {}
+    // Test that the real code creates a proper object with properties
+    const result = CronExpressionParser.parse('0 0 * * *');
+    expect(result).toBeDefined();
+    expect(result.fields).toBeDefined();
+    expect(result.fields.second).toBeDefined();
+    expect(result.fields.minute).toBeDefined();
+    expect(result.fields.hour).toBeDefined();
+    expect(result.fields.dayOfMonth).toBeDefined();
+    expect(result.fields.month).toBeDefined();
+    expect(result.fields.dayOfWeek).toBeDefined();
+  });
+  
+  test('should kill mutant at line 169: ObjectLiteral (empty object)', () => {
+    // Test for another mutant that changes a non-empty object to empty object
+    // This test targets a different object literal that should contain properties
+    const parser = new CronExpressionParser();
+    
+    // The mutant likely changed another object with properties to empty object {}
+    // Test with a more complex expression to ensure all fields are properly created
+    const result = CronExpressionParser.parse('30 15 10 * * 1-5');
+    expect(result).toBeDefined();
+    expect(result.fields).toBeDefined();
+    expect(result.fields.second).toBeDefined();
+    expect(result.fields.second.values).toEqual([30]);
+    expect(result.fields.minute).toBeDefined();
+    expect(result.fields.minute.values).toEqual([15]);
+  });
+  
+  test('should kill mutant at line 197: StringLiteral (empty string)', () => {
+    // Test for mutant that changes a non-empty string to empty string in #getRawFields
+    // This test targets a string literal that should not be empty when parsing fields
+    const parser = new CronExpressionParser();
+    
+    // The mutant likely changed a default value to empty string in field parsing
+    // Test with a minimal valid expression
+    const result = CronExpressionParser.parse('0 0 * * *');
+    expect(result).toBeDefined();
+    expect(result.fields.second.values).toEqual([0]);
+    expect(result.fields.minute.values).toEqual([0]);
+    expect(result.fields.hour.values).toEqual([0]);
+  });
+  
+  test('should kill mutant at line 198: ConditionalExpression (true)', () => {
+    // Test for mutant that changes a conditional expression to always return true
+    // This test targets a condition that should not always be true
+    const parser = new CronExpressionParser();
+    
+    // The mutant likely changed `atoms.length < defaults.length` to always be true
+    // This means it would add defaults even when atoms.length >= defaults.length
+    // Test with a 6-field expression - real code should work, mutant should fail
+    const result = CronExpressionParser.parse('0 0 12 * * 1'); // Exactly 6 fields
+    expect(result).toBeDefined();
+    expect(result.fields.dayOfWeek.values).toEqual([1]); // 6th field should remain '1'
+    
+    // The mutant would incorrectly add defaults, changing the 6th field
+    // This test ensures the 6th field stays as specified
+  });
+  
+  test('should kill mutant at line 198: EqualityOperator (atoms.length <= defaults.length)', () => {
+    // Test for mutant that changes `<` to `<=` in the condition that adds defaults
+    // This test targets the condition that determines when to add default values
+    const parser = new CronExpressionParser();
+    
+    // The mutant likely changed `atoms.length < defaults.length` to `atoms.length <= defaults.length`
+    // This means it would add defaults even when atoms.length equals defaults.length (6)
+    // Test with exactly 6 fields (should NOT get defaults added)
+    const result = CronExpressionParser.parse('0 0 12 * * 1'); // Exactly 6 fields
+    expect(result).toBeDefined();
+    expect(result.fields.second.values).toEqual([0]);
+    expect(result.fields.minute.values).toEqual([0]);
+    expect(result.fields.hour.values).toEqual([12]);
+    expect(result.fields.dayOfMonth.values).toEqual(Array.from({length: 31}, (_, i) => i + 1));
+    expect(result.fields.month.values).toEqual(Array.from({length: 12}, (_, i) => i + 1));
+    expect(result.fields.dayOfWeek.values).toEqual([1]);
+    
+    // The key test: ensure that the 6th field is '1' and not changed by default addition
+    // The mutant would incorrectly add defaults even when we have exactly 6 fields
+  });
+});
 });

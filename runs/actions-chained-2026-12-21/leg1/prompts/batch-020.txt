@@ -1,0 +1,10 @@
+APPEND tests to packages/target/tests/mutant-kills-3.test.ts killing these mutants.
+Pass on real code, fail under each mutant. ONLY edit that one file.
+ONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand.
+Do NOT run stryker, mutation testing, full suite, coverage, or tsc. No snapshots. Finish quickly.
+src/CronFileParser.ts,60,Regex,/^([^\s=]+)\s*=\s*(.*)/,1539
+src/CronFileParser.ts,65,Regex,/(["'])(.*)\1$/,1553
+src/CronFileParser.ts,65,Regex,/^(["'])(.*)\1/,1554
+src/CronFileParser.ts,67,BooleanLiteral,false,1559
+src/CronFileParser.ts,68,BooleanLiteral,false,1560
+src/CronFileParser.ts,80,BooleanLiteral,false,1567

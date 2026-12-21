@@ -1,0 +1,6 @@
+APPEND tests to packages/target/tests/mutant-kills-3.test.ts killing these mutants.
+Pass on real code, fail under each mutant. ONLY edit that one file.
+ONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand.
+Do NOT run stryker, mutation testing, full suite, coverage, or tsc. No snapshots. Finish quickly.
+src/utils/random.ts,12,BitwiseOperator,2166136261 >> 0,1859
+src/utils/random.ts,17,BitwiseOperator,h >> 0,1867

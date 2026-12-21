@@ -1,0 +1,9 @@
+APPEND tests to packages/target/tests/mutant-kills-3.test.ts killing these mutants.
+Pass on real code, fail under each mutant. ONLY edit that one file.
+ONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand.
+Do NOT run stryker, mutation testing, full suite, coverage, or tsc. No snapshots. Finish quickly.
+src/fields/CronField.ts,240,ConditionalExpression,true,1775
+src/fields/CronField.ts,240,EqualityOperator,this.chars.length >= 0,1777
+src/fields/CronField.ts,240,StringLiteral,"Stryker was here!",1780
+src/fields/CronField.ts,240,StringLiteral,"Stryker was here!",1781
+src/fields/CronField.ts,245,ConditionalExpression,true,1790

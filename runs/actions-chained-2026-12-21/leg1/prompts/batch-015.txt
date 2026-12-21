@@ -1,0 +1,10 @@
+APPEND tests to packages/target/tests/mutant-kills-3.test.ts killing these mutants.
+Pass on real code, fail under each mutant. ONLY edit that one file.
+ONLY run: cd packages/target && TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand.
+Do NOT run stryker, mutation testing, full suite, coverage, or tsc. No snapshots. Finish quickly.
+src/CronExpressionParser.ts,422,EqualityOperator,i < max,986
+src/CronExpressionParser.ts,442,EqualityOperator,count >= MAX_FIELD_VALUES,1004
+src/CronExpressionParser.ts,464,ConditionalExpression,true,1025
+src/CronExpressionParser.ts,519,LogicalOperator,!isNaN(min) && !isNaN(max) || min >= constraints.min,1081
+src/CronExpressionParser.ts,519,ConditionalExpression,true,1082
+src/CronExpressionParser.ts,519,LogicalOperator,!isNaN(min) || !isNaN(max),1083

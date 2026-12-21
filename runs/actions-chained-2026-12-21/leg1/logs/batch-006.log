@@ -1,0 +1,48 @@
+warning: Custom provider profile "glm" bypasses the URL allow-list; verify base_url=https://api.z.ai is trusted before credentials are sent to it. (provider_profiles.glm)
+tirion: session sess_610260e620b380c7
+tool: read_slice, packages/target/tests/mutant-kills-3.test.ts
+tool: read_slice, src/CronExpression.ts
+tool: read_slice, src/CronExpression.ts, failed: path does not exist or is inaccessible: src/CronExpression.ts (did you mean: packages/target/src/CronExpression.ts?)
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: grep, includesDate
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: grep, validateTimeSpan
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tirion: incomplete after 11m 08s, 31 tool calls, 8 failed, 2 files, glm-4.5-flash, 739,406 input and 13,068 output tokens, session sess_610260e620b380c7
+warning: stopped at the model-request limit for one turn before the work was finished. Tirion used all 30 model requests available for this turn, continue it in the session with `tirion --resume sess_610260e620b380c7`

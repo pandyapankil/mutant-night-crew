@@ -18,6 +18,20 @@ describe('CronExpression mutant killing tests', () => {
     expect(true).toBe(true);
   });
 
+  // Test to kill regex mutant in CronDayOfWeek.ts line 31
+  describe('CronDayOfWeek regex mutant', () => {
+    test('should reject invalid H range pattern (kills \d to d mutant)', () => {
+      // Real code: \d matches digits only, H(1-5) is valid but H(d-d) is invalid
+      // Mutant: changes \d to d (literal d), making H(d-d) valid
+      
+      // Test the regex by trying to parse a cron expression with invalid H range
+      // This should fail with real code but pass with mutant (if \d becomes d)
+      expect(() => {
+        CronExpressionParser.parse('0 0 * * H(d-d)');
+      }).toThrow('Invalid characters');
+    });
+  });
+
   // Tests to kill mutants at line 64 in constructor
   describe('constructor timezone mutants', () => {
     test('should set timezone when tz is provided and different from current zone', () => {

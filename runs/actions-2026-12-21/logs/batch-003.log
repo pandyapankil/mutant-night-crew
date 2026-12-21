@@ -1,0 +1,47 @@
+warning: Custom provider profile "glm" bypasses the URL allow-list; verify base_url=https://api.z.ai is trusted before credentials are sent to it. (provider_profiles.glm)
+tirion: session sess_0099a3471c23838f
+tool: read_slice, packages/target/tests/mutant-kills-3.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/tests
+tool: read_slice, packages/target/tests, failed: packages/target/tests is a directory, so read_slice has no bytes to return
+tirion: provider retry 1, server error, retrying in 0s, Operation failed
+tool: list_dir, packages/target/tests
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, packages/target/tests/mutant-kills-2.test.ts
+tool: read_slice, packages/target/tests/mutant-kills-2.test.ts
+tool: read_slice, packages/target/tests/mutant-kills-2.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: read_slice, packages/target/tests/CronExpression.test.ts
+tool: read_slice, packages/target/tests/CronExpression.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: read_slice, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: then_run, cd packages/target && TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: then_run, cd packages/target && TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: unknown tool: then_run
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: apply_patch, packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, git add packages/target/tests/mutant-kills-3.test.ts
+tool: shell, git add packages/target/tests/mutant-kills-3.test.ts, failed: exit 128
+tool: shell, git status
+
+warning: terminated; stopping after the current step, and retained background work gets one bounded grace to stop its own child processes; send the signal again to exit now, keeping only the last committed session state
+tirion: cancelled after 14m 58s, 29 tool calls, 3 failed, 4 files, glm-4.5-flash, 580,211 input and 10,837 output tokens, session sess_0099a3471c23838f
+error: interrupted by termination signal (SIGTERM)
+  next: continue it in the session with `tirion --resume sess_0099a3471c23838f`

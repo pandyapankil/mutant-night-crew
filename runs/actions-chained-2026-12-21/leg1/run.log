@@ -362,3 +362,35 @@ OMEGA_BATCH batch-022 ok=true
 OMEGA_CREW_OK
 RUN_DONE batches=11 rejected=12 skipped=1
 ✅ Syntax check passed
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+⚠️  chmod command failed (ignored): Command failed: chmod go-w /home/hatch /home/hatch/workspace
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+
+x cannot relink workspace 76a69966b2ca317968928ce35263cdb4 to /home/runner/work/mutant-night-crew/mutant-night-crew: that canonical path is already linked to workspace d3bf75c6280855a24bcdb0860a33a828
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+⚠️  tirion relink command failed (ignored): Command failed: /home/runner/.local/bin/tirion workspaces relink 76a69966b2ca317968928ce35263cdb4 /home/runner/work/mutant-night-crew/mutant-night-crew --allow-cross-volume
+x cannot relink workspace 76a69966b2ca317968928ce35263cdb4 to /home/runner/work/mutant-night-crew/mutant-night-crew: that canonical path is already linked to workspace d3bf75c6280855a24bcdb0860a33a828
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+
+🌙 Night run starting in mode: REAL
+📁 Run directory: runs/actions-chained-2026-12-21/leg1
+📊 Loaded 108 survivors
+🎯 Created 22 batches
+📖 Read 47 ledger events
+🎯 Processing 1 pending batches
+🚀 Starting Omega crew processing...
+Processing batch batch-002
+[agent triager agent_process_26acf554-4e7a-4fa7-b5ad-f47e9e223000] classify {"batchId":"batch-002"}
+[agent tirion-hand agent_process_479b8153-163c-40fe-9304-3b2b92bae58a] executing batch {"batchId":"batch-002"}
+🚀 Starting batch batch-002
+🚀 Executing batch batch-002 with Tirion
+❌ Batch batch-002 rejected: Execution failed
+OMEGA_EXEC batch-002 ok=false
+[agent verifier agent_process_ff271fd7-b5fa-44e1-ba43-0a8e1390c496] verifying batch {"batchId":"batch-002"}
+OMEGA_COMPLETE batch-002 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-002-1797875559312.
+OMEGA_BATCH batch-002 ok=false
+OMEGA_CREW_OK
+RUN_DONE batches=11 rejected=13 skipped=11
+✅ Syntax check passed

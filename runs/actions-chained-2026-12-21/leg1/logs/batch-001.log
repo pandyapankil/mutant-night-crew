@@ -1,0 +1,63 @@
+warning: Custom provider profile "glm" bypasses the URL allow-list; verify base_url=https://api.z.ai is trusted before credentials are sent to it. (provider_profiles.glm)
+tirion: session sess_f4c71dc6d9bf55fc
+tirion: provider retry 1, parameter recovery, retrying in 0s
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronDate.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronDate.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronExpression.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronExpression.ts
+tool: grep, static parse
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronDate.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: the apply_patch call before it in this response (call 1) failed, so this command was skipped: it would have checked the files that edit left unchanged; run it again once the edit applies
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts, failed: search text was not found
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: write_file, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronDate.ts
+tool: read_slice, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/src/CronDate.ts
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+tool: apply_patch, /home/runner/work/mutant-night-crew/mutant-night-crew/packages/target/tests/mutant-kills-3.test.ts
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand
+tool: shell, TZ=UTC npx jest tests/mutant-kills-3.test.ts --runInBand, failed: exit 1
+
+warning: terminated; stopping after the current step, and retained background work gets one bounded grace to stop its own child processes; send the signal again to exit now, keeping only the last committed session state
+tirion: cancelled after 14m 58s, 36 tool calls, 12 failed, 4 files, glm-4.5-flash, 579,619 input and 11,772 output tokens, session sess_f4c71dc6d9bf55fc
+error: interrupted by termination signal (SIGTERM)
+  next: continue it in the session with `tirion --resume sess_f4c71dc6d9bf55fc`

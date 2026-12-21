@@ -1,0 +1,34 @@
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+⚠️  chmod command failed (ignored): Command failed: chmod go-w /home/hatch /home/hatch/workspace
+chmod: cannot access '/home/hatch': No such file or directory
+chmod: cannot access '/home/hatch/workspace': No such file or directory
+
+x cannot resolve workspace folder /home/hatch/workspace/mutant-night-crew: No such file or directory (os error 2)
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+⚠️  tirion relink command failed (ignored): Command failed: /home/runner/.local/bin/tirion workspaces relink 76a69966b2ca317968928ce35263cdb4 /home/hatch/workspace/mutant-night-crew --allow-cross-volume
+x cannot resolve workspace folder /home/hatch/workspace/mutant-night-crew: No such file or directory (os error 2)
+next: run `tirion doctor` to check configuration, credentials, and sandbox
+
+🌙 Night run starting in mode: REAL
+📁 Run directory: runs/actions-chained-2026-12-21/leg1
+📊 Loaded 108 survivors
+🎯 Created 22 batches
+📖 Read 0 ledger events
+🎯 Processing 22 pending batches
+🚀 Starting Omega crew processing...
+Processing batch batch-001
+[agent triager agent_process_a8b7bba5-eed3-4c9b-8654-a2695b211c41] classify {"batchId":"batch-001"}
+[agent tirion-hand agent_process_f54dc369-6d5b-43f4-9fbe-7f8830613cbe] executing batch {"batchId":"batch-001"}
+🚀 Starting batch batch-001
+🚀 Executing batch batch-001 with Tirion
+❌ Batch batch-001 rejected: Execution failed
+OMEGA_EXEC batch-001 ok=false
+[agent verifier agent_process_b3e4b00d-dfba-4bac-b9ff-3010e2871fb2] verifying batch {"batchId":"batch-001"}
+OMEGA_COMPLETE batch-001 failed: SocietyScheduler: illegal assignment transition assigned -> completed for batch-001-1797836451282.
+OMEGA_BATCH batch-001 ok=false
+Processing batch batch-002
+[agent triager agent_process_748cd61a-63c9-4927-83ca-8459a8b175af] classify {"batchId":"batch-002"}
+[agent tirion-hand agent_process_cfad2267-96ca-444d-8188-9eff44203700] executing batch {"batchId":"batch-002"}
+🚀 Starting batch batch-002
+🚀 Executing batch batch-002 with Tirion

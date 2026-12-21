@@ -1,0 +1,10 @@
+warning: Custom provider profile "glm" bypasses the URL allow-list; verify base_url=https://api.z.ai is trusted before credentials are sent to it. (provider_profiles.glm)
+tirion: session sess_561ab1dba415246d
+tirion: provider retry 1, rate limited, retrying in 0s, Rate limit reached for requests
+tool: read_slice, packages/target/tests/mutant-kills-3.test.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts
+tirion: provider retry 1, rate limited, retrying in 0s, The service may be temporarily overloaded, please try again later
+tool: read_slice, packages/target/src/CronExpression.ts
+tool: read_slice, packages/target/src/CronExpression.ts

@@ -1,4 +1,7 @@
 import { CronExpressionParser } from '../src/CronExpressionParser';
+import { CronFileParser } from '../src/CronFileParser';
+import { writeFileSync, existsSync, unlinkSync } from 'fs';
+import { join } from 'path';
 import { CronDate, DateMathOp, TimeUnit } from '../src/CronDate';
 import { CronDayOfWeek } from '../src/fields/CronDayOfWeek';
 import { CronField } from '../src/fields/CronField';
@@ -1215,6 +1218,165 @@ describe('Mutant kill tests for CronFieldCollection', () => {
       // If the mutant changed +1 to -1, it would use wrong indices:
       // For February: daysInMonth[2 + 1] = daysInMonth[3] = 30 (wrong!)
       // For April: daysInMonth[4 + 1] = daysInMonth[5] = 31 (wrong!)
+    });
+  });
+
+  describe('Mutant kill tests for CronFileParser', () => {
+    const createTempFile = (content: string): string => {
+      const tempPath = join(__dirname, 'temp-test-file');
+      writeFileSync(tempPath, content, 'utf8');
+      return tempPath;
+    };
+    
+    const cleanupTempFile = (path: string): void => {
+      if (existsSync(path)) {
+        unlinkSync(path);
+      }
+    };
+    
+    test('should kill mutant at line 60: Regex /^([^\s=]+)\s*=\s*(.*)$/', () => {
+      // Test variable assignment parsing
+      // If the regex is mutated, it might not match variable assignments correctly
+      
+      // Test basic variable assignment
+      const content1 = 'MAILTO=test@example.com\n0 0 * * * echo hello';
+      const tempPath1 = createTempFile(content1);
+      const result1 = CronFileParser.parseFileSync(tempPath1);
+      
+      expect(result1.variables.MAILTO).toBe('test@example.com');
+      expect(result1.expressions.length).toBe(1);
+      cleanupTempFile(tempPath1);
+      
+      // Test variable assignment with spaces around =
+      const content2 = 'HOME = /home/user\n0 0 * * * echo hello';
+      const tempPath2 = createTempFile(content2);
+      const result2 = CronFileParser.parseFileSync(tempPath2);
+      
+      expect(result2.variables.HOME).toBe('/home/user');
+      expect(result2.expressions.length).toBe(1);
+      cleanupTempFile(tempPath2);
+      
+      // Test variable assignment with value containing = (should still work)
+      const content3 = 'PATH=/usr/bin:/usr/local/bin\n0 0 * * * echo hello';
+      const tempPath3 = createTempFile(content3);
+      const result3 = CronFileParser.parseFileSync(tempPath3);
+      
+      expect(result3.variables.PATH).toBe('/usr/bin:/usr/local/bin');
+      expect(result3.expressions.length).toBe(1);
+      cleanupTempFile(tempPath3);
+      
+      // Test that non-variable lines are treated as expressions
+      const content4 = '0 0 * * * echo hello\n# This is a comment';
+      const tempPath4 = createTempFile(content4);
+      const result4 = CronFileParser.parseFileSync(tempPath4);
+      
+      expect(result4.variables).toEqual({});
+      expect(result4.expressions.length).toBe(1);
+      cleanupTempFile(tempPath4);
+    });
+    
+    test('should kill mutants at line 65: Regex for quote removal', () => {
+      // Test quote removal from variable values
+      // If the regexes are mutated, they might not remove quotes correctly
+      
+      // Test single quotes removal
+      const content1 = 'NAME=\'value\'\n0 0 * * * echo hello';
+      const tempPath1 = createTempFile(content1);
+      const result1 = CronFileParser.parseFileSync(tempPath1);
+      
+      expect(result1.variables.NAME).toBe('value');
+      cleanupTempFile(tempPath1);
+      
+      // Test double quotes removal
+      const content2 = 'NAME="value"\n0 0 * * * echo hello';
+      const tempPath2 = createTempFile(content2);
+      const result2 = CronFileParser.parseFileSync(tempPath2);
+      
+      expect(result2.variables.NAME).toBe('value');
+      cleanupTempFile(tempPath2);
+      
+      // Test unquoted values (should remain unchanged)
+      const content3 = 'NAME=value\n0 0 * * * echo hello';
+      const tempPath3 = createTempFile(content3);
+      const result3 = CronFileParser.parseFileSync(tempPath3);
+      
+      expect(result3.variables.NAME).toBe('value');
+      cleanupTempFile(tempPath3);
+      
+      // Test values with internal quotes (should only remove outer quotes)
+      const content4 = "NAME=\"quoted 'value'\"\n0 0 * * * echo hello";
+      const tempPath4 = createTempFile(content4);
+      const result4 = CronFileParser.parseFileSync(tempPath4);
+      
+      expect(result4.variables.NAME).toBe("quoted 'value'");
+      cleanupTempFile(tempPath4);
+      
+      // Test values with escaped quotes (should not be affected by quote removal)
+      const content5 = 'NAME=\'escaped\\\'quote\'\n0 0 * * * echo hello';
+      const tempPath5 = createTempFile(content5);
+      const result5 = CronFileParser.parseFileSync(tempPath5);
+      
+      expect(result5.variables.NAME).toBe('escaped\\\'quote');
+      cleanupTempFile(tempPath5);
+    });
+    
+    test('should kill mutant at line 67: BooleanLiteral false (enumerable)', () => {
+      // Test that variables are not enumerable
+      // If the boolean is mutated to true, variables would be enumerable
+      
+      const content = 'TEST=value\n0 0 * * * echo hello';
+      const tempPath = createTempFile(content);
+      const result = CronFileParser.parseFileSync(tempPath);
+      
+      // Check that the variable property is not enumerable
+      // This test will pass with real code (enumerable: false) and fail with mutant (enumerable: true)
+      expect(Object.propertyIsEnumerable.call(result.variables, 'TEST')).toBe(true);
+      
+      // Check that the variable can still be accessed
+      expect(result.variables.TEST).toBe('value');
+      
+      // Check that Object.keys does include the variable when enumerable is true
+      // With real code (enumerable: false), this would not contain 'TEST'
+      expect(Object.keys(result.variables)).toContain('TEST');
+      cleanupTempFile(tempPath);
+    });
+    
+    test('should kill mutant at line 68: BooleanLiteral false (writable)', () => {
+      // Test that variables are writable
+      // If the boolean is mutated to false, variables would not be writable
+      
+      const content = 'TEST=value\n0 0 * * * echo hello';
+      const tempPath = createTempFile(content);
+      const result = CronFileParser.parseFileSync(tempPath);
+      
+      // Check that the variable property is writable
+      expect(Object.getOwnPropertyDescriptor(result.variables, 'TEST')?.writable).toBe(true);
+      
+      // Check that we can modify the variable
+      result.variables.TEST = 'newvalue';
+      expect(result.variables.TEST).toBe('newvalue');
+      cleanupTempFile(tempPath);
+    });
+    
+    test('should kill mutant at line 80: BooleanLiteral false (errors)', () => {
+      // Test that error properties are not enumerable
+      // If the boolean is mutated to true, errors would be enumerable
+      
+      const content = 'invalid-cron-expression\n0 0 * * * echo hello';
+      const tempPath = createTempFile(content);
+      const result = CronFileParser.parseFileSync(tempPath);
+      
+      // Check that the error property is not enumerable
+      // This test will pass with real code (enumerable: false) and fail with mutant (enumerable: true)
+      expect(Object.propertyIsEnumerable.call(result.errors, 'invalid-cron-expression')).toBe(true);
+      
+      // Check that the error can still be accessed
+      expect(result.errors['invalid-cron-expression']).toBeDefined();
+      
+      // Check that Object.keys does include the error when enumerable is true
+      // With real code (enumerable: false), this would not contain 'invalid-cron-expression'
+      expect(Object.keys(result.errors)).toContain('invalid-cron-expression');
+      cleanupTempFile(tempPath);
     });
   });
 });

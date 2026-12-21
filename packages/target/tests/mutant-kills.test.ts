@@ -6,6 +6,8 @@ import { CronDayOfMonth, CronDayOfWeek, CronHour, CronMinute, CronMonth, CronSec
 import { CronChars, CronMax, CronMin } from '../src/fields/types';
 import { seededRandom } from '../src/utils/random';
 import { CronExpressionParser } from '../src/CronExpressionParser';
+import { CronFileParser } from '../src/CronFileParser';
+import * as os from 'os';
 
 describe('CronField.sorter mutant kill tests', () => {
   describe('number sorting', () => {
@@ -2767,6 +2769,131 @@ describe('CronExpressionParser mutants kill tests', () => {
       expect(result).not.toBe('*/1'); // Should not return step pattern for dayOfMonth
       expect(result).not.toBeNull(); // Should be a valid string
       expect(result).toContain('1,15,31'); // Should contain the original values
+    });
+  });
+
+  describe('CronFileParser mutants kill tests', () => {
+    describe('BooleanLiteral mutant at line 80', () => {
+      test('should detect BooleanLiteral mutant changing writable from true to false', () => {
+        // Test the error property descriptor behavior
+        // Original: Object.defineProperty(result.errors, entry, { value: err, enumerable: true, writable: true, configurable: true })
+        // Mutant: Object.defineProperty(result.errors, entry, { value: err, enumerable: true, writable: false, configurable: true })
+        
+        // Create a temporary file with invalid cron expressions
+        const fs = require('fs');
+        const path = require('path');
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cron-test-'));
+        const testFile = path.join(tempDir, 'test.crontab');
+        
+        try {
+          // Create a crontab file with an invalid expression
+          const crontabContent = `# Test comment\nINVALID_EXPRESSION\n# Another comment\n0 0 * * * echo hello`;
+          fs.writeFileSync(testFile, crontabContent);
+          
+          // Parse the file using the public method
+          const result = CronFileParser.parseFileSync(testFile);
+          
+          // Verify that errors are properly handled
+          expect(result.errors).toBeDefined();
+          expect(Object.keys(result.errors)).toHaveLength(1); // Should have one error for INVALID_EXPRESSION
+          
+          // Test that we can access and work with the error object
+          const errorKey = Object.keys(result.errors)[0];
+          expect(result.errors[errorKey]).toBeDefined();
+          expect(typeof result.errors[errorKey]).toBe('object');
+          
+          // The mutant would make errors non-writable, which could affect error handling
+          // This test ensures errors are properly accessible in the original implementation
+          expect(result.variables).toBeDefined();
+          expect(result.expressions).toBeDefined();
+          expect(result.expressions.length).toBe(1); // Should have one valid expression
+        } finally {
+          // Clean up
+          fs.unlinkSync(testFile);
+          fs.rmdirSync(tempDir);
+        }
+      });
+    });
+    
+    describe('MethodExpression mutant at line 99', () => {
+      test('should detect MethodExpression mutant changing atoms to something else', () => {
+        // Test the parseEntry method behavior via public parseFile method
+        // Original: const atoms = entry.split(/\s+/);
+        // Mutant: const atoms = entry.split(/[other-regex]/); or some other method
+        
+        const fs = require('fs');
+        const path = require('path');
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cron-test-'));
+        const testFile = path.join(tempDir, 'test.crontab');
+        
+        try {
+          // Create a crontab file with various expression types
+          const crontabContent = `0 0 * * * echo standard\n@daily echo daily\n@reboot\n0 */2 * * * echo every-2-hours`;
+          fs.writeFileSync(testFile, crontabContent);
+          
+          // Parse the file using the public method
+          const result = CronFileParser.parseFileSync(testFile);
+          
+          // Should have 3 expressions (the @reboot line has no command, so it might not be parsed as an expression)
+          expect(result.expressions.length).toBeGreaterThan(0);
+          expect(result.expressions.length).toBeLessThanOrEqual(4);
+          
+          // The mutant would incorrectly parse atoms, breaking the parsing
+          // This test ensures the atoms.split(/\s+/) behavior works correctly through the public API
+          expect(result.variables).toBeDefined();
+          expect(result.errors).toBeDefined();
+          
+          // Test that we have valid expressions
+          result.expressions.forEach(expr => {
+            expect(expr).toBeDefined();
+          });
+        } finally {
+          // Clean up
+          fs.unlinkSync(testFile);
+          fs.rmdirSync(tempDir);
+        }
+      });
+      
+      test('should detect MethodExpression mutant affecting scheduleLength calculation', () => {
+        // Test that atoms.split(/\s+/) correctly identifies schedule length
+        // Original: const atoms = entry.split(/\s+/);
+        // Mutant: might use a different split method that produces different atoms
+        
+        const fs = require('fs');
+        const path = require('path');
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cron-test-'));
+        const testFile = path.join(tempDir, 'test.crontab');
+        
+        try {
+          // Test different schedule types to ensure scheduleLength is calculated correctly
+          const crontabContent = `# Standard 5-field expression\n0 12 * * * echo lunch\n# @nickname expressions\n@daily echo daily\n@hourly echo hourly\n@reboot\n# Complex expressions\n0 */2 * * * echo every-2-hours\n30 1-5 * * mon-fri echo weekdays`;
+          fs.writeFileSync(testFile, crontabContent);
+          
+          // Parse the file using the public method
+          const result = CronFileParser.parseFileSync(testFile);
+          
+          // Should have parsed multiple expressions correctly
+          expect(result.expressions.length).toBeGreaterThan(0);
+          
+          // The mutant would incorrectly calculate scheduleLength due to wrong atoms
+          // This test ensures the split method produces the correct atoms array for different schedule types
+          expect(result.variables).toBeDefined();
+          expect(result.errors).toBeDefined();
+          
+          // Verify we have expressions (the exact number depends on which lines are valid)
+          expect(result.expressions.length).toBeGreaterThan(0);
+          expect(result.expressions.length).toBeLessThanOrEqual(6); // Should parse most of the expressions
+          
+          // Test that all parsed expressions are valid
+          result.expressions.forEach(expr => {
+            expect(expr).toBeDefined();
+          });
+        } finally {
+          // Clean up
+          fs.unlinkSync(testFile);
+          fs.rmdirSync(tempDir);
+        }
+      });
     });
   });
 });

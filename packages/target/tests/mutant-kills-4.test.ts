@@ -10,6 +10,88 @@ describe('CronExpressionParser placeholder test', () => {
     const result = CronExpressionParser.parse('0 0 * * *');
     expect(result).toBeDefined();
   });
+
+  // Tests to kill mutants in CronField.ts
+  describe('CronField mutants', () => {
+    // Test to kill StringLiteral mutant at line 46 (empty string)
+    test('should detect empty string mutant in #isWildcardValue method (line 46)', () => {
+      // Create a CronMinute field with wildcard rawValue
+      // Real code: options.rawValue.length > 0 returns true for '*'
+      // Mutant: changes to options.rawValue.length > 0 (empty string), making it false
+      const field = new CronMinute([0, 1, 2, 3, 4, 5], { rawValue: '*' });
+      expect(field.isWildcard).toBe(true);
+      
+      // Test with empty string - real code should not be wildcard, mutant might be
+      const field2 = new CronMinute([1], { rawValue: '' });
+      expect(field2.isWildcard).toBe(false);
+    });
+
+    // Test to kill StringLiteral mutant at line 54 (empty string)
+    test('should detect empty string mutant in #isWildcardValue method (line 54)', () => {
+      // Create a CronMinute field with wildcard rawValue
+      // Real code: ['*', '?'].includes(this.options.rawValue) returns true for '*'
+      // Mutant: changes to ['*', '?'].includes('') (empty string), making it false
+      const field = new CronMinute([0, 1, 2, 3, 4, 5], { rawValue: '*' });
+      expect(field.isWildcard).toBe(true);
+      
+      // Test with wildcard character - real code should be wildcard, mutant would be false
+      // because mutant checks if '' is in ['*', '?'] which is false
+      const field2 = new CronMinute([0, 1, 2, 3, 4, 5], { rawValue: '*' });
+      expect(field2.isWildcard).toBe(true); // Real code: true, Mutant: false
+    });
+
+    // Test to kill BooleanLiteral mutant at line 33 (true)
+    test('should detect BooleanLiteral mutant in constructor (line 33)', () => {
+      // Create a CronDayOfMonth field with 'L' value
+      // Real code: this.#hasLastChar = this.options.rawValue.includes('L') || values.includes('L')
+      // Mutant: changes to true (literal), ignoring the actual values
+      const field = new CronDayOfMonth([31], { rawValue: 'L' });
+      expect(field.hasLastChar).toBe(true);
+      
+      // Test without 'L' - real code should be false, mutant would still be true
+      const field2 = new CronDayOfMonth([1], { rawValue: '1' });
+      expect(field2.hasLastChar).toBe(false);
+    });
+
+    // Test to kill BooleanLiteral mutant at line 34 (true)
+    test('should detect BooleanLiteral mutant in constructor (line 34)', () => {
+      // Create a CronDayOfMonth field with '?' value
+      // Real code: this.#hasQuestionMarkChar = this.options.rawValue.includes('?') || values.includes('?')
+      // Mutant: changes to true (literal), ignoring the actual values
+      const field = new CronDayOfMonth([1], { rawValue: '?' });
+      expect(field.hasQuestionMarkChar).toBe(true);
+      
+      // Test without '?' - real code should be false, mutant would still be true
+      const field2 = new CronDayOfMonth([1], { rawValue: '1' });
+      expect(field2.hasQuestionMarkChar).toBe(false);
+    });
+
+    // Test to kill BooleanLiteral mutant at line 36 (true)
+    test('should detect BooleanLiteral mutant in constructor (line 36)', () => {
+      // Create a CronMinute field with wildcard values
+      // Real code: this.#wildcard = this.options.wildcard !== undefined ? this.options.wildcard : this.#isWildcardValue()
+      // Mutant: changes to true (literal), ignoring the actual logic
+      const field = new CronMinute([0, 1, 2, 3, 4, 5], { rawValue: '*' });
+      expect(field.isWildcard).toBe(true);
+      
+      // Test with non-wildcard values - real code should be false, mutant would still be true
+      const field2 = new CronMinute([1], { rawValue: '1' });
+      expect(field2.isWildcard).toBe(false);
+    });
+
+    // Test to kill ArrayDeclaration mutant at line 37 (["Stryker was here"])
+    test('should detect ArrayDeclaration mutant in constructor (line 37)', () => {
+      // Create a CronMinute field with specific values
+      // Real code: this.#values = [...values].sort(CronField.sorter)
+      // Mutant: changes to ["Stryker was here"], ignoring the actual input values
+      const field = new CronMinute([1, 2, 3], { rawValue: '1,2,3' });
+      expect(field.values).toEqual([1, 2, 3]);
+      
+      // Test with different values - real code should reflect input, mutant would always be ["Stryker was here"]
+      const field2 = new CronMinute([5, 10, 15], { rawValue: '5,10,15' });
+      expect(field2.values).toEqual([5, 10, 15]);
+    });
+  });
 });
 
 describe('CronExpression mutant killing tests', () => {

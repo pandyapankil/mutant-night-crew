@@ -6,6 +6,9 @@ An Omega crew that runs mutation testing overnight on real OSS targets, killing 
 
 An Omega crew runs mutation testing overnight on a real OSS target; every surviving mutant is triaged, handed to Tirion (main builder and overnight test author), with Muse/Timtim handling planning, prompts, operations, and disclosed ops repairs; the verifier checks full suite green per batch before merging with SonarQube quality gate bound to the exact commit SHA.
 
+## 🎬 Demo
+[Watch the 47-second demo](https://youtu.be/1Ic4hBbGo4c)
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -70,7 +73,7 @@ mutant-night-crew/
 ### Main Tools and Roles
 
 - **Tirion by Sonar** (main builder + overnight author, model provider named)
-- **Muse / Timtim** (planning, adversarial review, prompts, operations, report editing — not product code)
+- **Muse / Timtim** (planning, prompts, operations, and disclosed ops repairs when Tirion passes failed — see commit history)
 - **Omega by Future AGI** (agent runtime)
 - **Stryker** (mutation sensor)
 - **SonarQube Cloud** (quality gate)
@@ -81,7 +84,7 @@ mutant-night-crew/
 This project differentiates itself through:
 - **TS/Stryker survivor-targeting**: Focuses specifically on surviving mutants from TypeScript projects
 - **Durable Omega crew**: A team of specialized agents that work together overnight
-- **Tirion-only authorship**: All code changes are made by Tirion, ensuring consistency
+- **Tirion-led authorship**: Tirion is the main builder and overnight test author; disclosed ops repairs are labelled in commits, ensuring consistency
 - **SonarQube merge gate**: Commits only merge when SonarQube quality gates pass
 - **Equivalent-mutant honesty**: Reports suspected equivalents rather than silently ignoring them
 
@@ -92,7 +95,7 @@ We acknowledge these established tools in the mutation testing space:
 - **Diffblue Testing Agent**
 - **Qodo Cover**
 
-These incumbents do not preclude this project — our differentiation is TS/Stryker survivor-targeting + durable Omega crew + Tirion-only authorship + SonarQube merge gate + equivalent-mutant honesty.
+These incumbents do not preclude this project — our differentiation is TS/Stryker survivor-targeting + durable Omega crew + Tirion-led authorship + SonarQube merge gate + equivalent-mutant honesty.
 
 ### Target Selection Disclosure
 

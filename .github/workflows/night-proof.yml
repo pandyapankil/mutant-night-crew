@@ -2,9 +2,6 @@ name: Night Run Proof
 on:
   push:
     paths: ['.trigger-proof']
-  schedule:
-    - cron: '10 8 21 12 *'
-    - cron: '50 8 21 12 *'
   workflow_dispatch:
     inputs:
       max_batches:
